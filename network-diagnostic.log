@@ -1,0 +1,1382 @@
+2026-09-28 23:49:38 INFO   Запуск приложения
+2026-09-28 23:49:38 INFO   Обнаруженная система: windows
+2026-09-28 23:49:38 INFO   Проверка системных утилит:
+2026-09-28 23:49:38 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-28 23:49:38 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-28 23:49:38 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-28 23:49:38 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-28 23:49:38 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-28 23:49:38 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-28 23:54:18 ERROR  Непредвиденная ошибка
+    java.lang.InterruptedException
+    	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1770)
+    	at java.base/java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:460)
+    	at sbt.internal.util.Terminal$proxyInputStream$.poll$1(Terminal.scala:726)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:732)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read(Terminal.scala:670)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read$(Terminal.scala:669)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:678)
+    	at java.base/sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:350)
+    	at java.base/sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:393)
+    	at java.base/sun.nio.cs.StreamDecoder.lockedRead(StreamDecoder.java:217)
+    	at java.base/sun.nio.cs.StreamDecoder.read(StreamDecoder.java:171)
+    	at java.bas… [обрезано]
+2026-09-28 23:54:26 INFO   Запуск приложения
+2026-09-28 23:54:26 INFO   Обнаруженная система: windows
+2026-09-28 23:54:26 INFO   Проверка системных утилит:
+2026-09-28 23:54:26 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-28 23:54:26 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-28 23:54:26 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-28 23:54:26 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-28 23:54:26 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-28 23:54:26 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-28 23:55:00 INFO   Команда пользователя: help
+2026-09-28 23:57:18 INFO   Команда пользователя: profiles
+2026-09-28 23:58:28 INFO   Команда пользователя: ошибка (неизвестная команда: home)
+2026-09-28 23:58:31 INFO   Команда пользователя: help
+2026-09-28 23:58:38 INFO   Команда пользователя: use
+2026-09-28 23:59:03 INFO   Команда пользователя: ошибка (команде ping не хватает параметра)
+2026-09-28 23:59:19 INFO   Команда пользователя: diagnose
+2026-09-28 23:59:19 INFO   Проверка системных утилит:
+2026-09-28 23:59:19 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-28 23:59:19 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-28 23:59:19 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-28 23:59:19 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-28 23:59:19 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-28 23:59:19 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-28 23:59:19 INFO   Начата диагностика: profile=hotspot
+2026-09-28 23:59:19 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-09-28 23:59:19 INFO   Запуск внешней команды: ipconfig /all
+2026-09-28 23:59:19 INFO   Команда завершена: ipconfig /all, код: 0, время: 89 мс
+2026-09-28 23:59:19 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-09-28 23:59:19 INFO   Начата проверка доступности: type=gateway, target=26.0.0.1
+2026-09-28 23:59:19 INFO   Запуск внешней команды: ping -n 6 -w 3000 26.0.0.1
+2026-09-28 23:59:41 INFO   Команда завершена: ping -n 6 -w 3000 26.0.0.1, код: 1, время: 22560 мс
+2026-09-28 23:59:41 INFO   Проверка завершена: type=gateway, код завершения=1
+2026-09-28 23:59:41 WARN   Проверка доступности: type=gateway, target=26.0.0.1, результат=failed
+2026-09-28 23:59:41 WARN   Обнаружены пропуски подряд: PingStatistics(6,0,100.0,None,None,None,6,true).timeoutsInRow
+2026-09-28 23:59:41 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-09-28 23:59:41 INFO   Запуск внешней команды: ping -n 6 -w 3000 1.1.1.1
+2026-09-28 23:59:46 INFO   Команда завершена: ping -n 6 -w 3000 1.1.1.1, код: 0, время: 5050 мс
+2026-09-28 23:59:46 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-28 23:59:46 INFO   Начата DNS-проверка: target=example.com
+2026-09-28 23:59:46 INFO   Запуск внешней команды: nslookup example.com
+2026-09-28 23:59:46 INFO   Команда завершена: nslookup example.com, код: 0, время: 56 мс
+2026-09-28 23:59:46 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-28 23:59:46 INFO   Запуск внешней команды: nslookup example.com
+2026-09-28 23:59:47 INFO   Команда завершена: nslookup example.com, код: 0, время: 44 мс
+2026-09-28 23:59:47 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-28 23:59:47 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-09-28 23:59:47 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-09-28 23:59:47 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-09-28 23:59:47 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 160 мс
+2026-09-28 23:59:47 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-09-28 23:59:47 INFO   Начата трассировка: target=example.com
+2026-09-28 23:59:47 INFO   Запуск внешней команды: tracert -d -h 15 -w 1000 example.com
+2026-09-29 00:00:00 INFO   Команда завершена: tracert -d -h 15 -w 1000 example.com, код: 0, время: 12820 мс
+2026-09-29 00:00:00 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-09-29 00:00:00 WARN   Переходы без ответа: 1, 8
+2026-09-29 00:00:00 INFO   Диагностика завершена: выполнено проверок=6
+2026-09-29 00:00:00 INFO   Файл истории ещё не создан: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 00:00:00 INFO   Файл истории ещё не создан: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 00:00:00 INFO   Запуск №1 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 00:00:00 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-1-2026-09-28 23-59-19.txt
+2026-09-29 00:03:23 INFO   Команда пользователя: ошибка (неизвестная команда: stop)
+2026-09-29 00:04:00 INFO   Команда пользователя: diagnose
+2026-09-29 00:04:00 INFO   Проверка системных утилит:
+2026-09-29 00:04:00 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 00:04:00 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 00:04:00 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 00:04:00 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 00:04:00 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 00:04:00 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 00:04:00 INFO   Начата диагностика: profile=work
+2026-09-29 00:04:00 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-09-29 00:04:00 INFO   Запуск внешней команды: ipconfig /all
+2026-09-29 00:04:01 INFO   Команда завершена: ipconfig /all, код: 0, время: 36 мс
+2026-09-29 00:04:01 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-09-29 00:04:01 INFO   Начата проверка доступности: type=gateway, target=26.0.0.1
+2026-09-29 00:04:01 INFO   Запуск внешней команды: ping -n 8 -w 2000 26.0.0.1
+2026-09-29 00:04:22 INFO   Команда завершена: ping -n 8 -w 2000 26.0.0.1, код: -1, время: 21011 мс
+2026-09-29 00:04:22 WARN   Превышено время ожидания команды: ping -n 8 -w 2000 26.0.0.1
+2026-09-29 00:04:22 INFO   Проверка завершена: type=gateway, код завершения=-1
+2026-09-29 00:04:22 WARN   Формат вывода ping не распознан для 26.0.0.1, вывод сохранён в отчёте
+2026-09-29 00:04:22 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-09-29 00:04:22 INFO   Запуск внешней команды: ping -n 8 -w 2000 1.1.1.1
+2026-09-29 00:04:29 INFO   Команда завершена: ping -n 8 -w 2000 1.1.1.1, код: 0, время: 7045 мс
+2026-09-29 00:04:29 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 00:04:29 INFO   Начата DNS-проверка: target=example.com
+2026-09-29 00:04:29 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 00:04:29 INFO   Команда завершена: nslookup example.com, код: 0, время: 55 мс
+2026-09-29 00:04:29 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 00:04:29 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 00:04:29 INFO   Команда завершена: nslookup example.com, код: 0, время: 34 мс
+2026-09-29 00:04:29 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 00:04:29 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-09-29 00:04:29 INFO   Начата DNS-проверка: target=intranet.example.com
+2026-09-29 00:04:29 INFO   Запуск внешней команды: nslookup intranet.example.com
+2026-09-29 00:04:29 INFO   Команда завершена: nslookup intranet.example.com, код: 0, время: 79 мс
+2026-09-29 00:04:29 INFO   DNS-запрос: target=intranet.example.com, код завершения=0
+2026-09-29 00:04:29 WARN   DNS-проверка: target=intranet.example.com, результат=failed
+2026-09-29 00:04:29 INFO   DNS-проверка завершена: target=intranet.example.com, результат=failed
+2026-09-29 00:04:29 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-09-29 00:04:29 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-09-29 00:04:29 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 146 мс
+2026-09-29 00:04:29 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-09-29 00:04:29 INFO   Начата трассировка: target=example.com
+2026-09-29 00:04:29 INFO   Запуск внешней команды: tracert -d -h 20 -w 1000 example.com
+2026-09-29 00:04:42 INFO   Команда завершена: tracert -d -h 20 -w 1000 example.com, код: 0, время: 13078 мс
+2026-09-29 00:04:42 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-09-29 00:04:42 WARN   Переходы без ответа: 1, 8
+2026-09-29 00:04:42 INFO   Диагностика завершена: выполнено проверок=7
+2026-09-29 00:04:42 INFO   Прочитано запусков из истории: 1
+2026-09-29 00:04:42 INFO   Прочитано запусков из истории: 1
+2026-09-29 00:04:42 INFO   Запуск №2 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 00:04:42 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-2-2026-09-29 00-04-00.txt
+2026-09-29 00:05:12 INFO   Команда пользователя: help
+2026-09-29 00:05:18 INFO   Команда пользователя: compare
+2026-09-29 00:05:18 INFO   Прочитано запусков из истории: 2
+2026-09-29 00:10:31 INFO   Команда пользователя: profiles
+2026-09-29 00:10:40 INFO   Команда пользователя: diagnose
+2026-09-29 00:10:40 INFO   Проверка системных утилит:
+2026-09-29 00:10:40 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 00:10:40 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 00:10:40 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 00:10:40 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 00:10:40 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 00:10:40 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 00:10:40 INFO   Начата диагностика: profile=university
+2026-09-29 00:10:40 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-09-29 00:10:40 INFO   Запуск внешней команды: ipconfig /all
+2026-09-29 00:10:40 INFO   Команда завершена: ipconfig /all, код: 0, время: 37 мс
+2026-09-29 00:10:40 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-09-29 00:10:40 INFO   Начата проверка доступности: type=gateway, target=fe80::5228:73ff:fe04:df3%12
+2026-09-29 00:10:40 INFO   Запуск внешней команды: ping -n 10 -w 2500 fe80::5228:73ff:fe04:df3%12
+2026-09-29 00:10:49 INFO   Команда завершена: ping -n 10 -w 2500 fe80::5228:73ff:fe04:df3%12, код: 0, время: 9046 мс
+2026-09-29 00:10:49 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-09-29 00:10:49 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-09-29 00:10:49 INFO   Запуск внешней команды: ping -n 10 -w 2500 1.1.1.1
+2026-09-29 00:10:59 INFO   Команда завершена: ping -n 10 -w 2500 1.1.1.1, код: 0, время: 9056 мс
+2026-09-29 00:10:59 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 00:10:59 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-09-29 00:10:59 INFO   Запуск внешней команды: ping -n 10 -w 2500 8.8.8.8
+2026-09-29 00:11:08 INFO   Команда завершена: ping -n 10 -w 2500 8.8.8.8, код: 0, время: 9079 мс
+2026-09-29 00:11:08 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 00:11:08 INFO   Начата проверка доступности: type=external, target=9.9.9.9
+2026-09-29 00:11:08 INFO   Запуск внешней команды: ping -n 10 -w 2500 9.9.9.9
+2026-09-29 00:11:17 INFO   Команда завершена: ping -n 10 -w 2500 9.9.9.9, код: 0, время: 9087 мс
+2026-09-29 00:11:17 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 00:11:17 INFO   Начата DNS-проверка: target=example.com
+2026-09-29 00:11:17 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 00:11:17 INFO   Команда завершена: nslookup example.com, код: 0, время: 55 мс
+2026-09-29 00:11:17 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 00:11:17 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 00:11:17 INFO   Команда завершена: nslookup example.com, код: 0, время: 37 мс
+2026-09-29 00:11:17 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 00:11:17 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-09-29 00:11:17 INFO   Начата DNS-проверка: target=university.example.org
+2026-09-29 00:11:17 INFO   Запуск внешней команды: nslookup university.example.org
+2026-09-29 00:11:17 INFO   Команда завершена: nslookup university.example.org, код: 0, время: 87 мс
+2026-09-29 00:11:17 INFO   DNS-запрос: target=university.example.org, код завершения=0
+2026-09-29 00:11:17 WARN   DNS-проверка: target=university.example.org, результат=failed
+2026-09-29 00:11:17 INFO   DNS-проверка завершена: target=university.example.org, результат=failed
+2026-09-29 00:11:17 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-09-29 00:11:17 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-09-29 00:11:17 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 148 мс
+2026-09-29 00:11:17 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-09-29 00:11:17 INFO   Начата проверка веб-ресурса: target=http://example.com
+2026-09-29 00:11:17 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com
+2026-09-29 00:11:17 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com, код: 0, время: 111 мс
+2026-09-29 00:11:17 INFO   Проверка веб-ресурса завершена: target=http://example.com, код завершения=0
+2026-09-29 00:11:17 INFO   Начата трассировка: target=example.com
+2026-09-29 00:11:17 INFO   Запуск внешней команды: tracert -d -h 25 -w 1000 example.com
+2026-09-29 00:11:29 INFO   Команда завершена: tracert -d -h 25 -w 1000 example.com, код: 0, время: 11837 мс
+2026-09-29 00:11:29 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-09-29 00:11:29 WARN   Переходы без ответа: 1
+2026-09-29 00:11:29 INFO   Диагностика завершена: выполнено проверок=10
+2026-09-29 00:11:29 INFO   Прочитано запусков из истории: 2
+2026-09-29 00:11:29 INFO   Прочитано запусков из истории: 2
+2026-09-29 00:11:29 INFO   Запуск №3 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 00:11:29 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-3-2026-09-29 00-10-40.txt
+2026-09-29 00:11:35 INFO   Команда пользователя: compare
+2026-09-29 00:11:35 INFO   Прочитано запусков из истории: 3
+2026-09-29 11:02:59 INFO   Запуск приложения
+2026-09-29 11:02:59 INFO   Обнаруженная система: windows
+2026-09-29 11:02:59 INFO   Конфигурация загружена: профилей=5, профиль по умолчанию=home
+2026-09-29 11:02:59 INFO   Проверка конфигурации: ошибок нет
+2026-09-29 11:02:59 INFO   Проверка системных утилит:
+2026-09-29 11:02:59 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 11:02:59 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 11:02:59 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 11:02:59 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 11:02:59 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 11:02:59 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 11:03:50 INFO   Команда пользователя: exit
+2026-09-29 11:03:50 INFO   Работа приложения завершена
+2026-09-29 11:04:13 INFO   Запуск приложения
+2026-09-29 11:04:13 INFO   Обнаруженная система: windows
+2026-09-29 11:04:13 INFO   Конфигурация загружена: профилей=5, профиль по умолчанию=home
+2026-09-29 11:04:13 INFO   Проверка конфигурации: ошибок нет
+2026-09-29 11:04:13 INFO   Проверка системных утилит:
+2026-09-29 11:04:13 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 11:04:13 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 11:04:13 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 11:04:13 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 11:04:13 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 11:04:13 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 11:05:05 INFO   Команда пользователя: help
+2026-09-29 11:22:15 INFO   Команда пользователя: history
+2026-09-29 11:22:15 INFO   Прочитано запусков из истории: 3
+2026-09-29 11:22:22 INFO   Команда пользователя: ошибка (неизвестная команда: result)
+2026-09-29 11:22:28 INFO   Команда пользователя: results
+2026-09-29 11:22:39 INFO   Команда пользователя: report
+2026-09-29 11:22:39 INFO   Прочитано запусков из истории: 3
+2026-09-29 11:22:39 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-3-2026-09-29 00-10-40.txt
+2026-09-29 11:25:07 INFO   Команда пользователя: use
+2026-09-29 11:25:14 INFO   Команда пользователя: diagnose
+2026-09-29 11:25:14 INFO   Проверка системных утилит:
+2026-09-29 11:25:14 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 11:25:14 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 11:25:14 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 11:25:14 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 11:25:14 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 11:25:14 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 11:25:14 INFO   Начата диагностика: profile=university
+2026-09-29 11:25:14 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-09-29 11:25:14 INFO   Запуск внешней команды: ipconfig /all
+2026-09-29 11:25:14 INFO   Команда завершена: ipconfig /all, код: 0, время: 87 мс
+2026-09-29 11:25:14 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-09-29 11:25:14 INFO   Начата проверка доступности: type=gateway, target=192.168.3.1
+2026-09-29 11:25:14 INFO   Запуск внешней команды: ping -n 10 -w 2500 192.168.3.1
+2026-09-29 11:25:23 INFO   Команда завершена: ping -n 10 -w 2500 192.168.3.1, код: 0, время: 9045 мс
+2026-09-29 11:25:23 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-09-29 11:25:23 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-09-29 11:25:23 INFO   Запуск внешней команды: ping -n 10 -w 2500 1.1.1.1
+2026-09-29 11:25:32 INFO   Команда завершена: ping -n 10 -w 2500 1.1.1.1, код: 0, время: 9053 мс
+2026-09-29 11:25:32 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:25:32 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-09-29 11:25:32 INFO   Запуск внешней команды: ping -n 10 -w 2500 8.8.8.8
+2026-09-29 11:25:41 INFO   Команда завершена: ping -n 10 -w 2500 8.8.8.8, код: 0, время: 9067 мс
+2026-09-29 11:25:41 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:25:41 INFO   Начата проверка доступности: type=external, target=9.9.9.9
+2026-09-29 11:25:41 INFO   Запуск внешней команды: ping -n 10 -w 2500 9.9.9.9
+2026-09-29 11:25:50 INFO   Команда завершена: ping -n 10 -w 2500 9.9.9.9, код: 0, время: 9068 мс
+2026-09-29 11:25:50 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:25:50 INFO   Начата DNS-проверка: target=example.com
+2026-09-29 11:25:50 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 11:25:50 INFO   Команда завершена: nslookup example.com, код: 0, время: 52 мс
+2026-09-29 11:25:50 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 11:25:50 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 11:25:50 INFO   Команда завершена: nslookup example.com, код: 0, время: 35 мс
+2026-09-29 11:25:50 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 11:25:50 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-09-29 11:25:50 INFO   Начата DNS-проверка: target=university.example.org
+2026-09-29 11:25:50 INFO   Запуск внешней команды: nslookup university.example.org
+2026-09-29 11:25:50 INFO   Команда завершена: nslookup university.example.org, код: 0, время: 83 мс
+2026-09-29 11:25:50 INFO   DNS-запрос: target=university.example.org, код завершения=0
+2026-09-29 11:25:50 WARN   DNS-проверка: target=university.example.org, результат=failed
+2026-09-29 11:25:50 INFO   DNS-проверка завершена: target=university.example.org, результат=failed
+2026-09-29 11:25:50 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-09-29 11:25:50 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-09-29 11:25:50 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 177 мс
+2026-09-29 11:25:50 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-09-29 11:25:50 INFO   Начата проверка веб-ресурса: target=http://example.com
+2026-09-29 11:25:50 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com
+2026-09-29 11:25:51 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com, код: 0, время: 106 мс
+2026-09-29 11:25:51 INFO   Проверка веб-ресурса завершена: target=http://example.com, код завершения=0
+2026-09-29 11:25:51 INFO   Начата трассировка: target=example.com
+2026-09-29 11:25:51 INFO   Запуск внешней команды: tracert -d -h 25 -w 1000 example.com
+2026-09-29 11:26:02 INFO   Команда завершена: tracert -d -h 25 -w 1000 example.com, код: 0, время: 11929 мс
+2026-09-29 11:26:02 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-09-29 11:26:02 WARN   Переходы без ответа: 1
+2026-09-29 11:26:03 INFO   Диагностика завершена: выполнено проверок=10
+2026-09-29 11:26:03 INFO   Заключение: возможна проблема с DNS
+2026-09-29 11:26:03 INFO   Прочитано запусков из истории: 3
+2026-09-29 11:26:03 INFO   Прочитано запусков из истории: 3
+2026-09-29 11:26:03 INFO   Запуск №4 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 11:26:03 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-4-2026-09-29 11-25-14.txt
+2026-09-29 11:26:31 INFO   Команда пользователя: diagnose
+2026-09-29 11:26:31 INFO   Проверка системных утилит:
+2026-09-29 11:26:31 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 11:26:31 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 11:26:31 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 11:26:31 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 11:26:31 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 11:26:31 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 11:26:31 INFO   Начата диагностика: profile=university
+2026-09-29 11:26:31 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-09-29 11:26:31 INFO   Запуск внешней команды: ipconfig /all
+2026-09-29 11:26:31 INFO   Команда завершена: ipconfig /all, код: 0, время: 34 мс
+2026-09-29 11:26:31 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-09-29 11:26:31 INFO   Начата проверка доступности: type=gateway, target=192.168.3.1
+2026-09-29 11:26:31 INFO   Запуск внешней команды: ping -n 10 -w 2500 192.168.3.1
+2026-09-29 11:26:40 INFO   Команда завершена: ping -n 10 -w 2500 192.168.3.1, код: 0, время: 9039 мс
+2026-09-29 11:26:40 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-09-29 11:26:40 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-09-29 11:26:40 INFO   Запуск внешней команды: ping -n 10 -w 2500 1.1.1.1
+2026-09-29 11:26:49 INFO   Команда завершена: ping -n 10 -w 2500 1.1.1.1, код: 0, время: 9044 мс
+2026-09-29 11:26:49 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:26:49 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-09-29 11:26:49 INFO   Запуск внешней команды: ping -n 10 -w 2500 8.8.8.8
+2026-09-29 11:26:58 INFO   Команда завершена: ping -n 10 -w 2500 8.8.8.8, код: 0, время: 9079 мс
+2026-09-29 11:26:58 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:26:58 INFO   Начата проверка доступности: type=external, target=9.9.9.9
+2026-09-29 11:26:58 INFO   Запуск внешней команды: ping -n 10 -w 2500 9.9.9.9
+2026-09-29 11:27:07 INFO   Команда завершена: ping -n 10 -w 2500 9.9.9.9, код: 0, время: 9064 мс
+2026-09-29 11:27:07 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:27:07 INFO   Начата DNS-проверка: target=example.com
+2026-09-29 11:27:07 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 11:27:07 INFO   Команда завершена: nslookup example.com, код: 0, время: 43 мс
+2026-09-29 11:27:07 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 11:27:07 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 11:27:07 INFO   Команда завершена: nslookup example.com, код: 0, время: 35 мс
+2026-09-29 11:27:07 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 11:27:07 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-09-29 11:27:07 INFO   Начата DNS-проверка: target=university.example.org
+2026-09-29 11:27:07 INFO   Запуск внешней команды: nslookup university.example.org
+2026-09-29 11:27:07 INFO   Команда завершена: nslookup university.example.org, код: 0, время: 43 мс
+2026-09-29 11:27:07 INFO   DNS-запрос: target=university.example.org, код завершения=0
+2026-09-29 11:27:07 WARN   DNS-проверка: target=university.example.org, результат=failed
+2026-09-29 11:27:07 INFO   DNS-проверка завершена: target=university.example.org, результат=failed
+2026-09-29 11:27:07 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-09-29 11:27:07 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-09-29 11:27:07 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 143 мс
+2026-09-29 11:27:07 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-09-29 11:27:07 INFO   Начата проверка веб-ресурса: target=http://example.com
+2026-09-29 11:27:07 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com
+2026-09-29 11:27:08 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com, код: 0, время: 130 мс
+2026-09-29 11:27:08 INFO   Проверка веб-ресурса завершена: target=http://example.com, код завершения=0
+2026-09-29 11:27:08 INFO   Начата трассировка: target=example.com
+2026-09-29 11:27:08 INFO   Запуск внешней команды: tracert -d -h 25 -w 1000 example.com
+2026-09-29 11:27:20 INFO   Команда завершена: tracert -d -h 25 -w 1000 example.com, код: 0, время: 12978 мс
+2026-09-29 11:27:20 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-09-29 11:27:20 WARN   Переходы без ответа: 1, 8
+2026-09-29 11:27:20 INFO   Диагностика завершена: выполнено проверок=10
+2026-09-29 11:27:20 INFO   Заключение: возможна проблема с DNS
+2026-09-29 11:27:21 INFO   Прочитано запусков из истории: 4
+2026-09-29 11:27:21 INFO   Прочитано запусков из истории: 4
+2026-09-29 11:27:21 INFO   Запуск №5 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 11:27:21 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-5-2026-09-29 11-26-31.txt
+2026-09-29 11:28:17 INFO   Команда пользователя: ошибка (неизвестная команда: hel)
+2026-09-29 11:28:19 INFO   Команда пользователя: help
+2026-09-29 11:28:24 INFO   Команда пользователя: dns
+2026-09-29 11:28:24 INFO   Начата DNS-проверка: target=nntu.ru\
+2026-09-29 11:28:24 INFO   Запуск внешней команды: nslookup nntu.ru\
+2026-09-29 11:28:24 INFO   Команда завершена: nslookup nntu.ru\, код: 0, время: 167 мс
+2026-09-29 11:28:24 INFO   DNS-запрос: target=nntu.ru\, код завершения=0
+2026-09-29 11:28:24 INFO   Запуск внешней команды: nslookup nntu.ru\
+2026-09-29 11:28:24 INFO   Команда завершена: nslookup nntu.ru\, код: 0, время: 58 мс
+2026-09-29 11:28:24 INFO   DNS-запрос: target=nntu.ru\, код завершения=0
+2026-09-29 11:28:24 INFO   DNS-проверка завершена: target=nntu.ru\, результат=success
+2026-09-29 11:28:30 INFO   Команда пользователя: dns
+2026-09-29 11:28:30 INFO   Начата DNS-проверка: target=nntu.ru
+2026-09-29 11:28:30 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-09-29 11:28:30 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 39 мс
+2026-09-29 11:28:30 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-09-29 11:28:30 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-09-29 11:28:30 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 33 мс
+2026-09-29 11:28:30 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-09-29 11:28:30 INFO   DNS-проверка завершена: target=nntu.ru, результат=success
+2026-09-29 11:29:55 INFO   Команда пользователя: diagnose
+2026-09-29 11:29:55 INFO   Проверка системных утилит:
+2026-09-29 11:29:55 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 11:29:55 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 11:29:55 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 11:29:55 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 11:29:55 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 11:29:55 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 11:29:55 INFO   Начата диагностика: profile=university
+2026-09-29 11:29:55 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-09-29 11:29:55 INFO   Запуск внешней команды: ipconfig /all
+2026-09-29 11:29:55 INFO   Команда завершена: ipconfig /all, код: 0, время: 32 мс
+2026-09-29 11:29:55 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-09-29 11:29:55 INFO   Начата проверка доступности: type=gateway, target=192.168.3.1
+2026-09-29 11:29:55 INFO   Запуск внешней команды: ping -n 10 -w 2500 192.168.3.1
+2026-09-29 11:30:04 INFO   Команда завершена: ping -n 10 -w 2500 192.168.3.1, код: 0, время: 9042 мс
+2026-09-29 11:30:04 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-09-29 11:30:04 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-09-29 11:30:04 INFO   Запуск внешней команды: ping -n 10 -w 2500 1.1.1.1
+2026-09-29 11:30:13 INFO   Команда завершена: ping -n 10 -w 2500 1.1.1.1, код: 0, время: 9054 мс
+2026-09-29 11:30:13 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:30:13 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-09-29 11:30:13 INFO   Запуск внешней команды: ping -n 10 -w 2500 8.8.8.8
+2026-09-29 11:30:22 INFO   Команда завершена: ping -n 10 -w 2500 8.8.8.8, код: 0, время: 9077 мс
+2026-09-29 11:30:22 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:30:22 INFO   Начата проверка доступности: type=external, target=9.9.9.9
+2026-09-29 11:30:22 INFO   Запуск внешней команды: ping -n 10 -w 2500 9.9.9.9
+2026-09-29 11:30:31 INFO   Команда завершена: ping -n 10 -w 2500 9.9.9.9, код: 0, время: 9073 мс
+2026-09-29 11:30:31 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:30:31 INFO   Начата DNS-проверка: target=example.com
+2026-09-29 11:30:31 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 11:30:31 INFO   Команда завершена: nslookup example.com, код: 0, время: 46 мс
+2026-09-29 11:30:31 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 11:30:31 INFO   Запуск внешней команды: nslookup example.com
+2026-09-29 11:30:31 INFO   Команда завершена: nslookup example.com, код: 0, время: 39 мс
+2026-09-29 11:30:31 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-09-29 11:30:31 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-09-29 11:30:31 INFO   Начата DNS-проверка: target=university.example.org
+2026-09-29 11:30:31 INFO   Запуск внешней команды: nslookup university.example.org
+2026-09-29 11:30:31 INFO   Команда завершена: nslookup university.example.org, код: 0, время: 71 мс
+2026-09-29 11:30:31 INFO   DNS-запрос: target=university.example.org, код завершения=0
+2026-09-29 11:30:31 WARN   DNS-проверка: target=university.example.org, результат=failed
+2026-09-29 11:30:31 INFO   DNS-проверка завершена: target=university.example.org, результат=failed
+2026-09-29 11:30:31 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-09-29 11:30:31 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-09-29 11:30:31 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 162 мс
+2026-09-29 11:30:31 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-09-29 11:30:31 INFO   Начата проверка веб-ресурса: target=http://example.com
+2026-09-29 11:30:31 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com
+2026-09-29 11:30:32 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com, код: 0, время: 177 мс
+2026-09-29 11:30:32 INFO   Проверка веб-ресурса завершена: target=http://example.com, код завершения=0
+2026-09-29 11:30:32 INFO   Начата трассировка: target=example.com
+2026-09-29 11:30:32 INFO   Запуск внешней команды: tracert -d -h 25 -w 1000 example.com
+2026-09-29 11:30:45 INFO   Команда завершена: tracert -d -h 25 -w 1000 example.com, код: 0, время: 13018 мс
+2026-09-29 11:30:45 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-09-29 11:30:45 WARN   Переходы без ответа: 1
+2026-09-29 11:30:45 INFO   Диагностика завершена: выполнено проверок=10
+2026-09-29 11:30:45 INFO   Заключение: возможна проблема с DNS
+2026-09-29 11:30:45 INFO   Прочитано запусков из истории: 5
+2026-09-29 11:30:45 INFO   Прочитано запусков из истории: 5
+2026-09-29 11:30:45 INFO   Запуск №6 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 11:30:45 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-6-2026-09-29 11-29-55.txt
+2026-09-29 11:32:11 INFO   Команда пользователя: help
+2026-09-29 11:32:24 INFO   Команда пользователя: reload
+2026-09-29 11:32:52 INFO   Команда пользователя: results
+2026-09-29 11:33:14 INFO   Команда пользователя: help
+2026-09-29 11:33:21 INFO   Команда пользователя: newprofile
+2026-09-29 11:35:02 INFO   Команда пользователя: profiles
+2026-09-29 11:41:11 INFO   Команда пользователя: ошибка (неизвестная команда: ���)
+2026-09-29 11:41:17 INFO   Команда пользователя: exit
+2026-09-29 11:41:17 INFO   Работа приложения завершена
+2026-09-29 11:45:14 INFO   Запуск приложения
+2026-09-29 11:45:14 INFO   Обнаруженная система: windows
+2026-09-29 11:45:14 INFO   Конфигурация загружена: профилей=6, профиль по умолчанию=home
+2026-09-29 11:45:14 INFO   Проверка конфигурации: ошибок нет
+2026-09-29 11:45:14 INFO   Проверка системных утилит:
+2026-09-29 11:45:14 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 11:45:14 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 11:45:14 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 11:45:14 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 11:45:14 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 11:45:14 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 11:45:19 INFO   Команда пользователя: newprofile
+2026-09-29 11:47:03 INFO   Команда пользователя: newprofile
+2026-09-29 11:48:19 INFO   Команда пользователя: diagnose
+2026-09-29 11:48:19 INFO   Проверка системных утилит:
+2026-09-29 11:48:19 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 11:48:19 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 11:48:19 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 11:48:19 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 11:48:19 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 11:48:19 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 11:48:19 INFO   Начата диагностика: profile=test2
+2026-09-29 11:48:19 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-09-29 11:48:19 INFO   Запуск внешней команды: ipconfig /all
+2026-09-29 11:48:19 INFO   Команда завершена: ipconfig /all, код: 0, время: 104 мс
+2026-09-29 11:48:19 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-09-29 11:48:19 INFO   Начата проверка доступности: type=gateway, target=192.168.3.1
+2026-09-29 11:48:19 INFO   Запуск внешней команды: ping -n 10 -w 2000 192.168.3.1
+2026-09-29 11:48:28 INFO   Команда завершена: ping -n 10 -w 2000 192.168.3.1, код: 0, время: 9047 мс
+2026-09-29 11:48:28 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-09-29 11:48:28 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-09-29 11:48:28 INFO   Запуск внешней команды: ping -n 10 -w 2000 1.1.1.1
+2026-09-29 11:48:37 INFO   Команда завершена: ping -n 10 -w 2000 1.1.1.1, код: 0, время: 9054 мс
+2026-09-29 11:48:37 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:48:37 INFO   Начата DNS-проверка: target=nntu.ru
+2026-09-29 11:48:37 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-09-29 11:48:37 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 122 мс
+2026-09-29 11:48:37 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-09-29 11:48:37 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-09-29 11:48:37 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 52 мс
+2026-09-29 11:48:37 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-09-29 11:48:37 INFO   DNS-проверка завершена: target=nntu.ru, результат=success
+2026-09-29 11:48:37 INFO   Начата проверка веб-ресурса: target=https://nntu.ru
+2026-09-29 11:48:37 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru
+2026-09-29 11:48:39 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru, код: 0, время: 1894 мс
+2026-09-29 11:48:39 INFO   Проверка веб-ресурса завершена: target=https://nntu.ru, код завершения=0
+2026-09-29 11:48:39 INFO   Начата трассировка: target=nntu.ru
+2026-09-29 11:48:39 INFO   Запуск внешней команды: tracert -d -h 10 -w 1000 nntu.ru
+2026-09-29 11:48:48 INFO   Команда завершена: tracert -d -h 10 -w 1000 nntu.ru, код: 0, время: 9366 мс
+2026-09-29 11:48:48 INFO   Трассировка завершена: target=nntu.ru, код завершения=0
+2026-09-29 11:48:48 WARN   Переходы без ответа: 3
+2026-09-29 11:48:48 INFO   Диагностика завершена: выполнено проверок=6
+2026-09-29 11:48:48 INFO   Заключение: проблем с подключением не обнаружено
+2026-09-29 11:48:49 INFO   Прочитано запусков из истории: 6
+2026-09-29 11:48:49 INFO   Прочитано запусков из истории: 6
+2026-09-29 11:48:49 INFO   Запуск №7 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-09-29 11:48:49 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-7-2026-09-29 11-48-19.txt
+2026-09-29 11:48:56 INFO   Команда пользователя: results
+2026-09-29 11:51:05 INFO   Команда пользователя: help
+2026-09-29 11:58:27 INFO   Команда пользователя: ping
+2026-09-29 11:58:27 INFO   Начата проверка доступности: type=external, target=vk.ru
+2026-09-29 11:58:27 INFO   Запуск внешней команды: ping -n 10 -w 2000 vk.ru
+2026-09-29 11:58:37 INFO   Команда завершена: ping -n 10 -w 2000 vk.ru, код: 0, время: 9082 мс
+2026-09-29 11:58:37 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:58:46 INFO   Команда пользователя: ping
+2026-09-29 11:58:46 INFO   Начата проверка доступности: type=external, target=vk.com
+2026-09-29 11:58:46 INFO   Запуск внешней команды: ping -n 10 -w 2000 vk.com
+2026-09-29 11:58:55 INFO   Команда завершена: ping -n 10 -w 2000 vk.com, код: 0, время: 9078 мс
+2026-09-29 11:58:55 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 11:59:15 INFO   Команда пользователя: ping
+2026-09-29 11:59:15 INFO   Начата проверка доступности: type=external, target=youtube.com
+2026-09-29 11:59:15 INFO   Запуск внешней команды: ping -n 10 -w 2000 youtube.com
+2026-09-29 11:59:24 INFO   Команда завершена: ping -n 10 -w 2000 youtube.com, код: 0, время: 9084 мс
+2026-09-29 11:59:24 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:01:07 INFO   Команда пользователя: ping
+2026-09-29 12:01:07 INFO   Начата проверка доступности: type=external, target=microsoft.com
+2026-09-29 12:01:07 INFO   Запуск внешней команды: ping -n 10 -w 2000 microsoft.com
+2026-09-29 12:01:24 INFO   Команда завершена: ping -n 10 -w 2000 microsoft.com, код: 0, время: 16859 мс
+2026-09-29 12:01:24 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:01:24 WARN   Проверка доступности: type=external, target=microsoft.com, результат=failed
+2026-09-29 12:01:24 WARN   Обнаружены пропуски подряд: PingStatistics(10,6,40.0,Some(208),Some(209),Some(211),3,true).timeoutsInRow
+2026-09-29 12:01:50 INFO   Команда пользователя: ping
+2026-09-29 12:01:50 INFO   Начата проверка доступности: type=external, target=139.131.0.1
+2026-09-29 12:01:50 INFO   Запуск внешней команды: ping -n 10 -w 2000 139.131.0.1
+2026-09-29 12:02:15 INFO   Команда завершена: ping -n 10 -w 2000 139.131.0.1, код: -1, время: 25013 мс
+2026-09-29 12:02:15 WARN   Превышено время ожидания команды: ping -n 10 -w 2000 139.131.0.1
+2026-09-29 12:02:15 INFO   Проверка завершена: type=external, код завершения=-1
+2026-09-29 12:02:15 WARN   Формат вывода ping не распознан для 139.131.0.1, вывод сохранён в отчёте
+2026-09-29 12:03:08 INFO   Команда пользователя: ping
+2026-09-29 12:03:08 INFO   Начата проверка доступности: type=external, target=sydney.edu.au
+2026-09-29 12:03:08 INFO   Запуск внешней команды: ping -n 10 -w 2000 sydney.edu.au
+2026-09-29 12:03:18 INFO   Команда завершена: ping -n 10 -w 2000 sydney.edu.au, код: 0, время: 9319 мс
+2026-09-29 12:03:18 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:03:18 WARN   Проверка доступности: type=external, target=sydney.edu.au, результат=warning
+2026-09-29 12:06:05 INFO   Команда пользователя: exit
+2026-09-29 12:06:05 INFO   Работа приложения завершена
+2026-09-29 12:06:36 INFO   Запуск приложения
+2026-09-29 12:06:36 INFO   Обнаруженная система: windows
+2026-09-29 12:06:36 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-09-29 12:06:36 INFO   Проверка конфигурации: ошибок нет
+2026-09-29 12:06:36 INFO   Проверка системных утилит:
+2026-09-29 12:06:36 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 12:06:36 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 12:06:36 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 12:06:36 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 12:06:36 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 12:06:36 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 12:06:45 INFO   Команда пользователя: ping
+2026-09-29 12:06:45 INFO   Начата проверка доступности: type=external, target=microsoft.com
+2026-09-29 12:06:45 INFO   Запуск внешней команды: ping -n 10 -w 2000 microsoft.com
+2026-09-29 12:06:55 INFO   Команда завершена: ping -n 10 -w 2000 microsoft.com, код: 0, время: 9268 мс
+2026-09-29 12:06:55 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:06:55 WARN   Проверка доступности: type=external, target=microsoft.com, результат=warning
+2026-09-29 12:07:28 INFO   Команда пользователя: ping
+2026-09-29 12:07:28 INFO   Начата проверка доступности: type=external, target=microsoft.com
+2026-09-29 12:07:28 INFO   Запуск внешней команды: ping -n 10 -w 2000 microsoft.com
+2026-09-29 12:07:37 INFO   Команда завершена: ping -n 10 -w 2000 microsoft.com, код: 0, время: 9225 мс
+2026-09-29 12:07:37 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:07:37 WARN   Проверка доступности: type=external, target=microsoft.com, результат=warning
+2026-09-29 12:08:37 INFO   Команда пользователя: ping
+2026-09-29 12:08:37 INFO   Начата проверка доступности: type=external, target=auckland.ac.nz
+2026-09-29 12:08:37 INFO   Запуск внешней команды: ping -n 10 -w 2000 auckland.ac.nz
+2026-09-29 12:08:46 INFO   Команда завершена: ping -n 10 -w 2000 auckland.ac.nz, код: 0, время: 9465 мс
+2026-09-29 12:08:46 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:13:08 INFO   Команда пользователя: ping
+2026-09-29 12:13:08 INFO   Начата проверка доступности: type=external, target=media-assets.ozonvideo.com
+2026-09-29 12:13:08 INFO   Запуск внешней команды: ping -n 10 -w 2000 media-assets.ozonvideo.com
+2026-09-29 12:13:17 INFO   Команда завершена: ping -n 10 -w 2000 media-assets.ozonvideo.com, код: 0, время: 9120 мс
+2026-09-29 12:13:17 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:18:36 INFO   Команда пользователя: ping
+2026-09-29 12:18:36 INFO   Начата проверка доступности: type=external, target=https://www.gstatic.com/generate_204
+2026-09-29 12:18:36 INFO   Запуск внешней команды: ping -n 10 -w 2000 https://www.gstatic.com/generate_204
+2026-09-29 12:18:53 INFO   Команда завершена: ping -n 10 -w 2000 https://www.gstatic.com/generate_204, код: 1, время: 17723 мс
+2026-09-29 12:18:53 INFO   Проверка завершена: type=external, код завершения=1
+2026-09-29 12:18:53 WARN   Проверка доступности: type=external, target=https://www.gstatic.com/generate_204, результат=failed
+2026-09-29 12:18:53 WARN   Узел https://www.gstatic.com/generate_204 не найден
+2026-09-29 12:18:53 WARN   Внешний узел не отвечает на ping: некоторые узлы блокируют ICMP-запросы
+2026-09-29 12:19:05 INFO   Команда пользователя: ping
+2026-09-29 12:19:05 INFO   Начата проверка доступности: type=external, target=https://www.gstatic.com/generate_204
+2026-09-29 12:19:05 INFO   Запуск внешней команды: ping -n 10 -w 2000 https://www.gstatic.com/generate_204
+2026-09-29 12:19:05 INFO   Команда завершена: ping -n 10 -w 2000 https://www.gstatic.com/generate_204, код: 1, время: 25 мс
+2026-09-29 12:19:05 INFO   Проверка завершена: type=external, код завершения=1
+2026-09-29 12:19:05 WARN   Проверка доступности: type=external, target=https://www.gstatic.com/generate_204, результат=failed
+2026-09-29 12:19:05 WARN   Узел https://www.gstatic.com/generate_204 не найден
+2026-09-29 12:19:05 WARN   Внешний узел не отвечает на ping: некоторые узлы блокируют ICMP-запросы
+2026-09-29 12:22:42 INFO   Команда пользователя: exit
+2026-09-29 12:22:42 INFO   Работа приложения завершена
+2026-09-29 12:40:18 INFO   Запуск приложения
+2026-09-29 12:40:18 INFO   Обнаруженная система: windows
+2026-09-29 12:40:18 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-09-29 12:40:18 INFO   Проверка конфигурации: ошибок нет
+2026-09-29 12:40:18 INFO   Проверка системных утилит:
+2026-09-29 12:40:18 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 12:40:18 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 12:40:18 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 12:40:18 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 12:40:18 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 12:40:18 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 12:40:24 INFO   Команда пользователя: ping
+2026-09-29 12:40:24 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-09-29 12:40:24 INFO   Запуск внешней команды: ping -n 10 -w 2000 8.8.8.8
+2026-09-29 12:40:33 INFO   Команда завершена: ping -n 10 -w 2000 8.8.8.8, код: 0, время: 9122 мс
+2026-09-29 12:40:33 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:40:50 INFO   Команда пользователя: ping
+2026-09-29 12:40:50 INFO   Начата проверка доступности: type=external, target=auckland.ac.nz
+2026-09-29 12:40:50 INFO   Запуск внешней команды: ping -n 10 -w 2000 auckland.ac.nz
+2026-09-29 12:41:00 INFO   Команда завершена: ping -n 10 -w 2000 auckland.ac.nz, код: 0, время: 9380 мс
+2026-09-29 12:41:00 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:41:09 INFO   Команда пользователя: ping
+2026-09-29 12:41:09 INFO   Начата проверка доступности: type=external, target=microsoft.com
+2026-09-29 12:41:09 INFO   Запуск внешней команды: ping -n 10 -w 2000 microsoft.com
+2026-09-29 12:41:18 INFO   Команда завершена: ping -n 10 -w 2000 microsoft.com, код: 0, время: 9062 мс
+2026-09-29 12:41:18 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:41:24 INFO   Команда пользователя: ping
+2026-09-29 12:41:24 INFO   Начата проверка доступности: type=external, target=microsoft.com
+2026-09-29 12:41:24 INFO   Запуск внешней команды: ping -n 10 -w 2000 microsoft.com
+2026-09-29 12:41:34 INFO   Команда завершена: ping -n 10 -w 2000 microsoft.com, код: 0, время: 9237 мс
+2026-09-29 12:41:34 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:41:34 WARN   Проверка доступности: type=external, target=microsoft.com, результат=warning
+2026-09-29 12:41:51 INFO   Команда пользователя: exit
+2026-09-29 12:41:51 INFO   Работа приложения завершена
+2026-09-29 12:50:29 INFO   Запуск приложения
+2026-09-29 12:50:29 INFO   Обнаруженная система: windows
+2026-09-29 12:50:29 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-09-29 12:50:29 INFO   Проверка конфигурации: ошибок нет
+2026-09-29 12:50:29 INFO   Проверка системных утилит:
+2026-09-29 12:50:29 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 12:50:29 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 12:50:29 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 12:50:29 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 12:50:29 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 12:50:29 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 12:50:37 INFO   Команда пользователя: ping
+2026-09-29 12:50:37 INFO   Начата проверка доступности: type=external, target=microsoft.com
+2026-09-29 12:50:37 INFO   Запуск внешней команды: ping -n 10 -w 2000 microsoft.com
+2026-09-29 12:50:46 INFO   Команда завершена: ping -n 10 -w 2000 microsoft.com, код: 0, время: 9377 мс
+2026-09-29 12:50:46 INFO   Проверка завершена: type=external, код завершения=0
+2026-09-29 12:50:46 WARN   Проверка доступности: type=external, target=microsoft.com, результат=warning
+2026-09-29 12:50:46 WARN   Средняя задержка 181 мс превышает порог профиля 100 мс
+2026-09-29 12:51:25 INFO   Команда пользователя: exit
+2026-09-29 12:51:25 INFO   Работа приложения завершена
+2026-09-29 12:51:46 INFO   Запуск приложения
+2026-09-29 12:51:46 INFO   Обнаруженная система: windows
+2026-09-29 12:51:46 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-09-29 12:51:46 INFO   Проверка конфигурации: ошибок нет
+2026-09-29 12:51:46 INFO   Проверка системных утилит:
+2026-09-29 12:51:46 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-09-29 12:51:46 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-09-29 12:51:46 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-09-29 12:51:46 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-09-29 12:51:46 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-09-29 12:51:46 INFO   Проверка утилит завершена: available=5, missing=0
+2026-09-29 12:51:51 INFO   Команда пользователя: dns
+2026-09-29 12:51:51 INFO   Начата DNS-проверка: target=nntu.ru
+2026-09-29 12:51:51 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-09-29 12:51:51 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 159 мс
+2026-09-29 12:51:51 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-09-29 12:51:51 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-09-29 12:51:51 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 37 мс
+2026-09-29 12:51:51 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-09-29 12:51:51 INFO   DNS-проверка завершена: target=nntu.ru, результат=success
+2026-09-29 12:52:05 INFO   Команда пользователя: dns
+2026-09-29 12:52:05 INFO   Начата DNS-проверка: target=goodle.com
+2026-09-29 12:52:05 INFO   Запуск внешней команды: nslookup goodle.com
+2026-09-29 12:52:06 INFO   Команда завершена: nslookup goodle.com, код: 0, время: 493 мс
+2026-09-29 12:52:06 INFO   DNS-запрос: target=goodle.com, код завершения=0
+2026-09-29 12:52:06 INFO   Запуск внешней команды: nslookup goodle.com
+2026-09-29 12:52:06 INFO   Команда завершена: nslookup goodle.com, код: 0, время: 262 мс
+2026-09-29 12:52:06 INFO   DNS-запрос: target=goodle.com, код завершения=0
+2026-09-29 12:52:06 INFO   DNS-проверка завершена: target=goodle.com, результат=success
+2026-09-29 12:52:11 INFO   Команда пользователя: dns
+2026-09-29 12:52:11 INFO   Начата DNS-проверка: target=google.com
+2026-09-29 12:52:11 INFO   Запуск внешней команды: nslookup google.com
+2026-09-29 12:52:11 INFO   Команда завершена: nslookup google.com, код: 0, время: 47 мс
+2026-09-29 12:52:11 INFO   DNS-запрос: target=google.com, код завершения=0
+2026-09-29 12:52:11 INFO   Запуск внешней команды: nslookup google.com
+2026-09-29 12:52:11 INFO   Команда завершена: nslookup google.com, код: 0, время: 41 мс
+2026-09-29 12:52:11 INFO   DNS-запрос: target=google.com, код завершения=0
+2026-09-29 12:52:11 INFO   DNS-проверка завершена: target=google.com, результат=success
+2026-09-29 12:52:40 INFO   Команда пользователя: ошибка (неизвестная команда: curl)
+2026-09-29 12:52:45 INFO   Команда пользователя: help
+2026-09-29 12:52:57 INFO   Команда пользователя: http
+2026-09-29 12:53:05 INFO   Команда пользователя: http
+2026-09-29 12:53:09 INFO   Команда пользователя: http
+2026-09-29 12:53:09 INFO   Начата проверка веб-ресурса: target=https://nntu.ru
+2026-09-29 12:53:09 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru
+2026-09-29 12:53:11 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru, код: 0, время: 1401 мс
+2026-09-29 12:53:11 INFO   Проверка веб-ресурса завершена: target=https://nntu.ru, код завершения=0
+2026-09-29 12:54:00 INFO   Команда пользователя: trace
+2026-09-29 12:54:00 INFO   Начата трассировка: target=nntu.ru
+2026-09-29 12:54:00 INFO   Запуск внешней команды: tracert -d -h 20 -w 1000 nntu.ru
+2026-09-29 12:54:09 INFO   Команда завершена: tracert -d -h 20 -w 1000 nntu.ru, код: 0, время: 9116 мс
+2026-09-29 12:54:09 INFO   Трассировка завершена: target=nntu.ru, код завершения=0
+2026-09-29 12:55:33 INFO   Команда пользователя: exit
+2026-09-29 12:55:33 INFO   Работа приложения завершена
+2026-10-01 20:53:18 INFO   Запуск приложения
+2026-10-01 20:53:18 INFO   Обнаруженная система: windows
+2026-10-01 20:53:18 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-01 20:53:18 INFO   Проверка конфигурации: ошибок нет
+2026-10-01 20:53:18 INFO   Проверка системных утилит:
+2026-10-01 20:53:18 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-01 20:53:18 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-01 20:53:18 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-01 20:53:18 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-01 20:53:18 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-01 20:53:18 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-01 20:53:20 INFO   Команда пользователя: exit
+2026-10-01 20:53:20 INFO   Работа приложения завершена
+2026-10-01 20:53:28 INFO   Запуск приложения
+2026-10-01 20:53:28 INFO   Обнаруженная система: windows
+2026-10-01 20:53:28 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-01 20:53:28 INFO   Проверка конфигурации: ошибок нет
+2026-10-01 20:53:28 INFO   Проверка системных утилит:
+2026-10-01 20:53:28 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-01 20:53:28 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-01 20:53:28 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-01 20:53:28 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-01 20:53:28 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-01 20:53:28 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-01 20:53:30 ERROR  Непредвиденная ошибка
+    java.lang.InterruptedException
+    	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1770)
+    	at java.base/java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:460)
+    	at sbt.internal.util.Terminal$proxyInputStream$.poll$1(Terminal.scala:726)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:732)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read(Terminal.scala:670)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read$(Terminal.scala:669)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:678)
+    	at java.base/sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:350)
+    	at java.base/sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:393)
+    	at java.base/sun.nio.cs.StreamDecoder.lockedRead(StreamDecoder.java:217)
+    	at java.base/sun.nio.cs.StreamDecoder.read(StreamDecoder.java:171)
+    	at java.bas… [обрезано]
+2026-10-01 20:53:46 INFO   Запуск приложения
+2026-10-01 20:53:46 INFO   Обнаруженная система: windows
+2026-10-01 20:53:46 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-01 20:53:46 INFO   Проверка конфигурации: ошибок нет
+2026-10-01 20:53:46 INFO   Проверка системных утилит:
+2026-10-01 20:53:46 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-01 20:53:46 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-01 20:53:46 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-01 20:53:46 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-01 20:53:46 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-01 20:53:46 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-01 20:53:46 ERROR  Непредвиденная ошибка
+    java.lang.InterruptedException
+    	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1770)
+    	at java.base/java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:460)
+    	at sbt.internal.util.Terminal$proxyInputStream$.poll$1(Terminal.scala:726)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:732)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read(Terminal.scala:670)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read$(Terminal.scala:669)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:678)
+    	at java.base/sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:350)
+    	at java.base/sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:393)
+    	at java.base/sun.nio.cs.StreamDecoder.lockedRead(StreamDecoder.java:217)
+    	at java.base/sun.nio.cs.StreamDecoder.read(StreamDecoder.java:171)
+    	at java.bas… [обрезано]
+2026-10-01 20:54:02 INFO   Запуск приложения
+2026-10-01 20:54:02 INFO   Обнаруженная система: windows
+2026-10-01 20:54:02 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-01 20:54:02 INFO   Проверка конфигурации: ошибок нет
+2026-10-01 20:54:02 INFO   Проверка системных утилит:
+2026-10-01 20:54:02 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-01 20:54:02 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-01 20:54:02 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-01 20:54:02 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-01 20:54:02 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-01 20:54:02 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-01 20:54:04 INFO   Команда пользователя: exit
+2026-10-01 20:54:04 INFO   Работа приложения завершена
+2026-10-01 20:57:31 INFO   Запуск приложения
+2026-10-01 20:57:31 INFO   Обнаруженная система: windows
+2026-10-01 20:57:31 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-01 20:57:31 INFO   Проверка конфигурации: ошибок нет
+2026-10-01 20:57:31 INFO   Проверка системных утилит:
+2026-10-01 20:57:31 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-01 20:57:31 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-01 20:57:31 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-01 20:57:31 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-01 20:57:31 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-01 20:57:31 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-01 20:57:31 ERROR  Непредвиденная ошибка
+    java.lang.InterruptedException
+    	at java.base/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.awaitNanos(AbstractQueuedSynchronizer.java:1770)
+    	at java.base/java.util.concurrent.LinkedBlockingQueue.poll(LinkedBlockingQueue.java:460)
+    	at sbt.internal.util.Terminal$proxyInputStream$.poll$1(Terminal.scala:726)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:732)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read(Terminal.scala:670)
+    	at sbt.internal.util.Terminal$SimpleInputStream.read$(Terminal.scala:669)
+    	at sbt.internal.util.Terminal$proxyInputStream$.read(Terminal.scala:678)
+    	at java.base/sun.nio.cs.StreamDecoder.readBytes(StreamDecoder.java:350)
+    	at java.base/sun.nio.cs.StreamDecoder.implRead(StreamDecoder.java:393)
+    	at java.base/sun.nio.cs.StreamDecoder.lockedRead(StreamDecoder.java:217)
+    	at java.base/sun.nio.cs.StreamDecoder.read(StreamDecoder.java:171)
+    	at java.bas… [обрезано]
+2026-10-02 21:37:39 INFO   Запуск приложения
+2026-10-02 21:37:39 INFO   Обнаруженная система: windows
+2026-10-02 21:37:39 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 21:37:39 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 21:37:39 INFO   Проверка системных утилит:
+2026-10-02 21:37:39 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 21:37:39 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 21:37:39 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 21:37:39 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 21:37:39 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 21:37:39 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 21:38:57 INFO   Команда пользователя: exit
+2026-10-02 21:38:57 INFO   Работа приложения завершена
+2026-10-02 21:39:12 INFO   Запуск приложения
+2026-10-02 21:39:12 INFO   Обнаруженная система: windows
+2026-10-02 21:39:12 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 21:39:12 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 21:39:12 INFO   Проверка системных утилит:
+2026-10-02 21:39:12 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 21:39:12 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 21:39:12 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 21:39:12 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 21:39:12 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 21:39:12 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 21:45:39 INFO   Команда пользователя: exit
+2026-10-02 21:45:39 INFO   Работа приложения завершена
+2026-10-02 21:48:29 INFO   Запуск приложения
+2026-10-02 21:48:29 INFO   Обнаруженная система: windows
+2026-10-02 21:48:29 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 21:48:29 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 21:48:29 INFO   Проверка системных утилит:
+2026-10-02 21:48:29 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 21:48:29 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 21:48:29 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 21:48:29 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 21:48:29 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 21:48:29 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 21:48:52 INFO   Команда пользователя: exit
+2026-10-02 21:48:52 INFO   Работа приложения завершена
+2026-10-02 21:49:46 INFO   Запуск приложения
+2026-10-02 21:49:46 INFO   Обнаруженная система: windows
+2026-10-02 21:49:46 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 21:49:46 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 21:49:46 INFO   Проверка системных утилит:
+2026-10-02 21:49:46 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 21:49:46 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 21:49:46 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 21:49:46 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 21:49:46 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 21:49:46 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 21:50:50 INFO   Команда пользователя: empty
+2026-10-02 21:50:52 INFO   Команда пользователя: exit
+2026-10-02 21:50:52 INFO   Работа приложения завершена
+2026-10-02 21:51:01 INFO   Запуск приложения
+2026-10-02 21:51:01 INFO   Обнаруженная система: windows
+2026-10-02 21:51:01 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 21:51:01 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 21:51:01 INFO   Проверка системных утилит:
+2026-10-02 21:51:01 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 21:51:01 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 21:51:01 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 21:51:01 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 21:51:01 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 21:51:01 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 21:51:39 INFO   Команда пользователя: exit
+2026-10-02 21:51:39 INFO   Работа приложения завершена
+2026-10-02 22:57:40 INFO   Запуск приложения
+2026-10-02 22:57:40 INFO   Обнаруженная система: windows
+2026-10-02 22:57:40 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 22:57:40 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 22:57:40 INFO   Проверка системных утилит:
+2026-10-02 22:57:40 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 22:57:40 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 22:57:40 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 22:57:40 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 22:57:40 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 22:57:40 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 22:57:43 INFO   Команда пользователя: help
+2026-10-02 22:57:47 INFO   Команда пользователя: results
+2026-10-02 22:58:21 INFO   Команда пользователя: history
+2026-10-02 22:58:21 INFO   Прочитано запусков из истории: 7
+2026-10-02 22:58:44 INFO   Команда пользователя: diagnose
+2026-10-02 22:58:44 INFO   Проверка системных утилит:
+2026-10-02 22:58:44 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 22:58:44 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 22:58:44 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 22:58:44 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 22:58:44 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 22:58:44 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 22:58:44 INFO   Начата диагностика: profile=home
+2026-10-02 22:58:44 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-10-02 22:58:44 INFO   Запуск внешней команды: ipconfig /all
+2026-10-02 22:58:44 INFO   Команда завершена: ipconfig /all, код: 0, время: 105 мс
+2026-10-02 22:58:44 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-10-02 22:58:44 INFO   Начата проверка доступности: type=gateway, target=192.168.3.1
+2026-10-02 22:58:44 INFO   Запуск внешней команды: ping -n 10 -w 2000 192.168.3.1
+2026-10-02 22:58:53 INFO   Команда завершена: ping -n 10 -w 2000 192.168.3.1, код: 0, время: 9047 мс
+2026-10-02 22:58:53 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-10-02 22:58:53 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-10-02 22:58:53 INFO   Запуск внешней команды: ping -n 10 -w 2000 1.1.1.1
+2026-10-02 22:59:02 INFO   Команда завершена: ping -n 10 -w 2000 1.1.1.1, код: 0, время: 9041 мс
+2026-10-02 22:59:02 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-02 22:59:02 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-10-02 22:59:02 INFO   Запуск внешней команды: ping -n 10 -w 2000 8.8.8.8
+2026-10-02 22:59:11 INFO   Команда завершена: ping -n 10 -w 2000 8.8.8.8, код: 0, время: 9042 мс
+2026-10-02 22:59:11 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-02 22:59:11 INFO   Начата DNS-проверка: target=example.com
+2026-10-02 22:59:11 INFO   Запуск внешней команды: nslookup example.com
+2026-10-02 22:59:11 INFO   Команда завершена: nslookup example.com, код: 0, время: 73 мс
+2026-10-02 22:59:11 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-10-02 22:59:11 INFO   Запуск внешней команды: nslookup example.com
+2026-10-02 22:59:11 INFO   Команда завершена: nslookup example.com, код: 0, время: 37 мс
+2026-10-02 22:59:11 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-10-02 22:59:11 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-10-02 22:59:11 INFO   Начата DNS-проверка: target=wikipedia.org
+2026-10-02 22:59:11 INFO   Запуск внешней команды: nslookup wikipedia.org
+2026-10-02 22:59:11 INFO   Команда завершена: nslookup wikipedia.org, код: 0, время: 70 мс
+2026-10-02 22:59:11 INFO   DNS-запрос: target=wikipedia.org, код завершения=0
+2026-10-02 22:59:11 INFO   Запуск внешней команды: nslookup wikipedia.org
+2026-10-02 22:59:11 INFO   Команда завершена: nslookup wikipedia.org, код: 0, время: 33 мс
+2026-10-02 22:59:11 INFO   DNS-запрос: target=wikipedia.org, код завершения=0
+2026-10-02 22:59:11 INFO   DNS-проверка завершена: target=wikipedia.org, результат=success
+2026-10-02 22:59:11 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-10-02 22:59:11 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-10-02 22:59:11 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 205 мс
+2026-10-02 22:59:11 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-10-02 22:59:11 INFO   Начата трассировка: target=example.com
+2026-10-02 22:59:11 INFO   Запуск внешней команды: tracert -d -h 20 -w 1000 example.com
+2026-10-02 22:59:11 INFO   Команда завершена: tracert -d -h 20 -w 1000 example.com, код: 0, время: 51 мс
+2026-10-02 22:59:11 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-10-02 22:59:11 INFO   Диагностика завершена: выполнено проверок=8
+2026-10-02 22:59:11 INFO   Заключение: проблем с подключением не обнаружено
+2026-10-02 22:59:11 INFO   Прочитано запусков из истории: 7
+2026-10-02 22:59:12 INFO   Прочитано запусков из истории: 7
+2026-10-02 22:59:12 INFO   Запуск №8 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-10-02 22:59:12 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-8-2026-10-02 22-58-44.txt
+2026-10-02 22:59:51 INFO   Команда пользователя: results
+2026-10-02 23:00:24 INFO   Команда пользователя: compare
+2026-10-02 23:00:24 INFO   Прочитано запусков из истории: 8
+2026-10-02 23:00:36 INFO   Команда пользователя: compare
+2026-10-02 23:00:36 INFO   Прочитано запусков из истории: 8
+2026-10-02 23:00:51 INFO   Команда пользователя: compare
+2026-10-02 23:00:51 INFO   Прочитано запусков из истории: 8
+2026-10-02 23:27:14 INFO   Команда пользователя: ping
+2026-10-02 23:27:14 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-10-02 23:27:14 INFO   Запуск внешней команды: ping -n 10 -w 2000 8.8.8.8
+2026-10-02 23:27:23 INFO   Команда завершена: ping -n 10 -w 2000 8.8.8.8, код: 0, время: 9044 мс
+2026-10-02 23:27:23 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-02 23:28:19 INFO   Команда пользователя: exit
+2026-10-02 23:28:19 INFO   Работа приложения завершена
+2026-10-02 23:28:38 INFO   Запуск приложения
+2026-10-02 23:28:38 INFO   Обнаруженная система: windows
+2026-10-02 23:28:38 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 23:28:38 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 23:28:38 INFO   Проверка системных утилит:
+2026-10-02 23:28:39 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 23:28:39 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 23:28:39 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 23:28:39 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 23:28:39 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 23:28:39 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 23:29:32 INFO   Команда пользователя: ping
+2026-10-02 23:29:32 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-10-02 23:29:32 INFO   Запуск внешней команды: ping -n 10 -w 2000 8.8.8.8
+2026-10-02 23:29:41 INFO   Команда завершена: ping -n 10 -w 2000 8.8.8.8, код: 0, время: 9116 мс
+2026-10-02 23:29:41 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-02 23:44:25 INFO   Команда пользователя: help
+2026-10-02 23:44:34 INFO   Команда пользователя: http
+2026-10-02 23:44:46 INFO   Команда пользователя: http
+2026-10-02 23:44:46 INFO   Начата проверка веб-ресурса: target=https://nntu.ru
+2026-10-02 23:44:46 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru
+2026-10-02 23:44:48 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru, код: 0, время: 1388 мс
+2026-10-02 23:44:48 INFO   Проверка веб-ресурса завершена: target=https://nntu.ru, код завершения=0
+2026-10-02 23:51:58 INFO   Команда пользователя: exit
+2026-10-02 23:51:58 INFO   Работа приложения завершена
+2026-10-02 23:52:09 INFO   Запуск приложения
+2026-10-02 23:52:09 INFO   Обнаруженная система: windows
+2026-10-02 23:52:09 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-02 23:52:09 INFO   Проверка конфигурации: ошибок нет
+2026-10-02 23:52:09 INFO   Проверка системных утилит:
+2026-10-02 23:52:09 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 23:52:09 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 23:52:09 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 23:52:09 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 23:52:09 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 23:52:09 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 23:52:20 INFO   Команда пользователя: http
+2026-10-02 23:52:20 INFO   Начата проверка веб-ресурса: target=https://nntu.ru
+2026-10-02 23:52:20 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru
+2026-10-02 23:52:21 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru, код: 0, время: 1434 мс
+2026-10-02 23:52:21 INFO   Проверка веб-ресурса завершена: target=https://nntu.ru, код завершения=0
+2026-10-02 23:52:40 INFO   Команда пользователя: help
+2026-10-02 23:55:05 INFO   Команда пользователя: diagnose
+2026-10-02 23:55:05 INFO   Проверка системных утилит:
+2026-10-02 23:55:05 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-02 23:55:05 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-02 23:55:05 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-02 23:55:05 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-02 23:55:05 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-02 23:55:06 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-02 23:55:06 INFO   Начата диагностика: profile=home
+2026-10-02 23:55:06 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-10-02 23:55:06 INFO   Запуск внешней команды: ipconfig /all
+2026-10-02 23:55:06 INFO   Команда завершена: ipconfig /all, код: 0, время: 46 мс
+2026-10-02 23:55:06 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-10-02 23:55:06 INFO   Начата проверка доступности: type=gateway, target=192.168.3.1
+2026-10-02 23:55:06 INFO   Запуск внешней команды: ping -n 10 -w 2000 192.168.3.1
+2026-10-02 23:55:15 INFO   Команда завершена: ping -n 10 -w 2000 192.168.3.1, код: 0, время: 9047 мс
+2026-10-02 23:55:15 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-10-02 23:55:15 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-10-02 23:55:15 INFO   Запуск внешней команды: ping -n 10 -w 2000 1.1.1.1
+2026-10-02 23:55:24 INFO   Команда завершена: ping -n 10 -w 2000 1.1.1.1, код: 0, время: 9042 мс
+2026-10-02 23:55:24 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-02 23:55:24 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-10-02 23:55:24 INFO   Запуск внешней команды: ping -n 10 -w 2000 8.8.8.8
+2026-10-02 23:55:33 INFO   Команда завершена: ping -n 10 -w 2000 8.8.8.8, код: 0, время: 9040 мс
+2026-10-02 23:55:33 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-02 23:55:33 INFO   Начата DNS-проверка: target=example.com
+2026-10-02 23:55:33 INFO   Запуск внешней команды: nslookup example.com
+2026-10-02 23:55:33 INFO   Команда завершена: nslookup example.com, код: 0, время: 73 мс
+2026-10-02 23:55:33 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-10-02 23:55:33 INFO   Запуск внешней команды: nslookup example.com
+2026-10-02 23:55:33 INFO   Команда завершена: nslookup example.com, код: 0, время: 32 мс
+2026-10-02 23:55:33 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-10-02 23:55:33 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-10-02 23:55:33 INFO   Начата DNS-проверка: target=wikipedia.org
+2026-10-02 23:55:33 INFO   Запуск внешней команды: nslookup wikipedia.org
+2026-10-02 23:55:33 INFO   Команда завершена: nslookup wikipedia.org, код: 0, время: 61 мс
+2026-10-02 23:55:33 INFO   DNS-запрос: target=wikipedia.org, код завершения=0
+2026-10-02 23:55:33 INFO   Запуск внешней команды: nslookup wikipedia.org
+2026-10-02 23:55:33 INFO   Команда завершена: nslookup wikipedia.org, код: 0, время: 35 мс
+2026-10-02 23:55:33 INFO   DNS-запрос: target=wikipedia.org, код завершения=0
+2026-10-02 23:55:33 INFO   DNS-проверка завершена: target=wikipedia.org, результат=success
+2026-10-02 23:55:33 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-10-02 23:55:33 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-10-02 23:55:33 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 239 мс
+2026-10-02 23:55:33 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-10-02 23:55:33 INFO   Начата трассировка: target=example.com
+2026-10-02 23:55:33 INFO   Запуск внешней команды: tracert -d -h 20 -w 1000 example.com
+2026-10-02 23:55:33 INFO   Команда завершена: tracert -d -h 20 -w 1000 example.com, код: 0, время: 38 мс
+2026-10-02 23:55:33 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-10-02 23:55:33 INFO   Диагностика завершена: выполнено проверок=8
+2026-10-02 23:55:33 INFO   Заключение: проблем с подключением не обнаружено
+2026-10-02 23:55:33 INFO   Прочитано запусков из истории: 8
+2026-10-02 23:55:33 INFO   Прочитано запусков из истории: 8
+2026-10-02 23:55:33 INFO   Запуск №9 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-10-02 23:55:33 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-9-2026-10-02 23-55-06.txt
+2026-10-03 00:18:31 INFO   Команда пользователя: exit
+2026-10-03 00:18:31 INFO   Работа приложения завершена
+2026-10-03 11:20:48 INFO   Запуск приложения
+2026-10-03 11:20:48 INFO   Обнаруженная система: windows
+2026-10-03 11:20:48 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-03 11:20:48 INFO   Проверка конфигурации: ошибок нет
+2026-10-03 11:20:48 INFO   Проверка системных утилит:
+2026-10-03 11:20:48 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-03 11:20:48 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-03 11:20:48 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-03 11:20:48 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-03 11:20:48 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-03 11:20:48 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-03 11:20:54 INFO   Команда пользователя: exit
+2026-10-03 11:20:54 INFO   Работа приложения завершена
+2026-10-03 11:21:10 INFO   Запуск приложения
+2026-10-03 11:21:10 INFO   Обнаруженная система: windows
+2026-10-03 11:21:10 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-03 11:21:10 INFO   Проверка конфигурации: ошибок нет
+2026-10-03 11:21:10 INFO   Проверка системных утилит:
+2026-10-03 11:21:10 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-03 11:21:10 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-03 11:21:10 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-03 11:21:10 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-03 11:21:10 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-03 11:21:10 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-03 11:21:19 INFO   Команда пользователя: dns
+2026-10-03 11:21:19 INFO   Начата DNS-проверка: target=8.8.8.8
+2026-10-03 11:21:19 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-03 11:21:19 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 99 мс
+2026-10-03 11:21:19 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-03 11:21:19 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-03 11:21:19 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 35 мс
+2026-10-03 11:21:19 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-03 11:21:19 INFO   DNS-проверка завершена: target=8.8.8.8, результат=success
+2026-10-03 11:22:35 INFO   Команда пользователя: exit
+2026-10-03 11:22:35 INFO   Работа приложения завершена
+2026-10-03 11:22:44 INFO   Запуск приложения
+2026-10-03 11:22:44 INFO   Обнаруженная система: windows
+2026-10-03 11:22:44 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-03 11:22:44 INFO   Проверка конфигурации: ошибок нет
+2026-10-03 11:22:44 INFO   Проверка системных утилит:
+2026-10-03 11:22:44 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-03 11:22:44 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-03 11:22:44 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-03 11:22:44 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-03 11:22:44 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-03 11:22:44 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-03 11:22:49 INFO   Команда пользователя: dns
+2026-10-03 11:22:49 INFO   Начата DNS-проверка: target=8.8.8.8
+2026-10-03 11:22:49 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-03 11:22:49 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 82 мс
+2026-10-03 11:22:49 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-03 11:22:49 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-03 11:22:49 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 30 мс
+2026-10-03 11:22:49 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-03 11:22:49 INFO   DNS-проверка завершена: target=8.8.8.8, результат=success
+2026-10-03 11:24:30 INFO   Команда пользователя: exit
+2026-10-03 11:24:30 INFO   Работа приложения завершена
+2026-10-03 11:24:39 INFO   Запуск приложения
+2026-10-03 11:24:39 INFO   Обнаруженная система: windows
+2026-10-03 11:24:39 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-03 11:24:39 INFO   Проверка конфигурации: ошибок нет
+2026-10-03 11:24:39 INFO   Проверка системных утилит:
+2026-10-03 11:24:39 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-03 11:24:39 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-03 11:24:39 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-03 11:24:39 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-03 11:24:39 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-03 11:24:39 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-03 11:24:54 INFO   Команда пользователя: dns
+2026-10-03 11:24:54 INFO   Начата DNS-проверка: target=8.8.8.8
+2026-10-03 11:24:54 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-03 11:24:54 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 82 мс
+2026-10-03 11:24:54 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-03 11:24:54 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-03 11:24:54 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 39 мс
+2026-10-03 11:24:54 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-03 11:24:54 INFO   DNS-проверка завершена: target=8.8.8.8, результат=success
+2026-10-03 11:25:21 INFO   Команда пользователя: dns
+2026-10-03 11:25:21 INFO   Начата DNS-проверка: target=1.1.1.1
+2026-10-03 11:25:21 INFO   Запуск внешней команды: nslookup 1.1.1.1
+2026-10-03 11:25:21 INFO   Команда завершена: nslookup 1.1.1.1, код: 0, время: 44 мс
+2026-10-03 11:25:21 INFO   DNS-запрос: target=1.1.1.1, код завершения=0
+2026-10-03 11:25:21 INFO   Запуск внешней команды: nslookup 1.1.1.1
+2026-10-03 11:25:21 INFO   Команда завершена: nslookup 1.1.1.1, код: 0, время: 32 мс
+2026-10-03 11:25:21 INFO   DNS-запрос: target=1.1.1.1, код завершения=0
+2026-10-03 11:25:21 INFO   DNS-проверка завершена: target=1.1.1.1, результат=success
+2026-10-03 11:25:31 INFO   Команда пользователя: exit
+2026-10-03 11:25:31 INFO   Работа приложения завершена
+2026-10-03 11:29:14 INFO   Запуск приложения
+2026-10-03 11:29:14 INFO   Обнаруженная система: windows
+2026-10-03 11:29:14 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-03 11:29:14 INFO   Проверка конфигурации: ошибок нет
+2026-10-03 11:29:14 INFO   Проверка системных утилит:
+2026-10-03 11:29:14 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-03 11:29:14 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-03 11:29:14 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-03 11:29:14 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-03 11:29:14 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-03 11:29:14 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-03 11:29:15 INFO   Команда пользователя: ошибка (неизвестная команда: hel)
+2026-10-03 11:29:16 INFO   Команда пользователя: help
+2026-10-03 11:29:23 INFO   Команда пользователя: trace
+2026-10-03 11:29:23 INFO   Начата трассировка: target=8.8.8.8
+2026-10-03 11:29:23 INFO   Запуск внешней команды: tracert -d -h 20 -w 1000 8.8.8.8
+2026-10-03 11:29:53 INFO   Команда завершена: tracert -d -h 20 -w 1000 8.8.8.8, код: -1, время: 30073 мс
+2026-10-03 11:29:53 WARN   Превышено время ожидания команды: tracert -d -h 20 -w 1000 8.8.8.8
+2026-10-03 11:29:53 INFO   Трассировка завершена: target=8.8.8.8, код завершения=-1
+2026-10-03 11:29:53 WARN   Превышено время ожидания трассировки: 8.8.8.8
+2026-10-03 11:29:53 WARN   Переходы без ответа: 4, 5, 8, 11, 12, 13, 14, 15
+2026-10-03 11:31:06 INFO   Команда пользователя: exit
+2026-10-03 11:31:06 INFO   Работа приложения завершена
+2026-10-03 12:07:12 INFO   Запуск приложения
+2026-10-03 12:07:12 INFO   Обнаруженная система: windows
+2026-10-03 12:07:12 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-03 12:07:12 INFO   Проверка конфигурации: ошибок нет
+2026-10-03 12:07:12 INFO   Проверка системных утилит:
+2026-10-03 12:07:12 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-03 12:07:12 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-03 12:07:12 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-03 12:07:12 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-03 12:07:12 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-03 12:07:12 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-03 12:07:24 INFO   Команда пользователя: http
+2026-10-03 12:07:24 INFO   Начата проверка веб-ресурса: target=https://nntu.ru
+2026-10-03 12:07:24 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru
+2026-10-03 12:07:25 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru, код: 0, время: 1412 мс
+2026-10-03 12:07:25 INFO   Проверка веб-ресурса завершена: target=https://nntu.ru, код завершения=0
+2026-10-03 12:24:12 INFO   Команда пользователя: exit
+2026-10-03 12:24:12 INFO   Работа приложения завершена
+2026-10-04 23:58:58 INFO   Запуск приложения
+2026-10-04 23:58:58 INFO   Обнаруженная система: windows
+2026-10-04 23:58:58 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-04 23:58:58 INFO   Проверка конфигурации: ошибок нет
+2026-10-04 23:58:58 INFO   Проверка системных утилит:
+2026-10-04 23:58:58 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-04 23:58:58 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-04 23:58:58 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-04 23:58:58 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-04 23:58:58 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-04 23:58:58 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-04 23:59:02 INFO   Команда пользователя: exit
+2026-10-04 23:59:02 INFO   Работа приложения завершена
+2026-10-04 23:59:12 INFO   Запуск приложения
+2026-10-04 23:59:12 INFO   Обнаруженная система: windows
+2026-10-04 23:59:12 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-04 23:59:12 INFO   Проверка конфигурации: ошибок нет
+2026-10-04 23:59:12 INFO   Проверка системных утилит:
+2026-10-04 23:59:12 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-04 23:59:12 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-04 23:59:12 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-04 23:59:12 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-04 23:59:12 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-04 23:59:12 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-05 00:00:28 INFO   Команда пользователя: dns
+2026-10-05 00:00:28 INFO   Начата DNS-проверка: target=8.8.8.8
+2026-10-05 00:00:28 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-05 00:00:28 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 97 мс
+2026-10-05 00:00:28 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-05 00:00:29 WARN   DNS-проверка: target=8.8.8.8, результат=failed
+2026-10-05 00:00:29 INFO   DNS-проверка завершена: target=8.8.8.8, результат=failed
+2026-10-05 00:01:16 INFO   Команда пользователя: exit
+2026-10-05 00:01:16 INFO   Работа приложения завершена
+2026-10-05 00:01:38 INFO   Запуск приложения
+2026-10-05 00:01:38 INFO   Обнаруженная система: windows
+2026-10-05 00:01:38 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-05 00:01:38 INFO   Проверка конфигурации: ошибок нет
+2026-10-05 00:01:38 INFO   Проверка системных утилит:
+2026-10-05 00:01:38 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-05 00:01:38 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-05 00:01:38 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-05 00:01:38 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-05 00:01:38 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-05 00:01:38 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-05 00:02:15 INFO   Команда пользователя: ошибка (неизвестная команда: ns)
+2026-10-05 00:02:19 INFO   Команда пользователя: dns
+2026-10-05 00:02:19 INFO   Начата DNS-проверка: target=8.8.8.8
+2026-10-05 00:02:19 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-05 00:02:20 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 103 мс
+2026-10-05 00:02:20 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-05 00:02:20 WARN   DNS-проверка: target=8.8.8.8, результат=failed
+2026-10-05 00:02:20 INFO   DNS-проверка завершена: target=8.8.8.8, результат=failed
+2026-10-05 00:02:28 INFO   Команда пользователя: dns
+2026-10-05 00:02:28 INFO   Начата DNS-проверка: target=8.8.8.8
+2026-10-05 00:02:28 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-05 00:02:28 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 41 мс
+2026-10-05 00:02:28 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-05 00:02:28 INFO   Запуск внешней команды: nslookup 8.8.8.8
+2026-10-05 00:02:28 INFO   Команда завершена: nslookup 8.8.8.8, код: 0, время: 35 мс
+2026-10-05 00:02:28 INFO   DNS-запрос: target=8.8.8.8, код завершения=0
+2026-10-05 00:02:28 INFO   DNS-проверка завершена: target=8.8.8.8, результат=success
+2026-10-05 00:04:33 INFO   Команда пользователя: exit
+2026-10-05 00:04:33 INFO   Работа приложения завершена
+2026-10-05 10:33:50 INFO   Запуск приложения
+2026-10-05 10:33:50 INFO   Обнаруженная система: windows
+2026-10-05 10:33:50 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-05 10:33:50 INFO   Проверка конфигурации: ошибок нет
+2026-10-05 10:33:50 INFO   Проверка системных утилит:
+2026-10-05 10:33:50 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-05 10:33:50 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-05 10:33:50 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-05 10:33:50 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-05 10:33:50 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-05 10:33:50 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-05 10:34:04 INFO   Команда пользователя: http
+2026-10-05 10:34:04 INFO   Начата проверка веб-ресурса: target=https://nntu.ru
+2026-10-05 10:34:04 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru
+2026-10-05 10:34:05 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://nntu.ru, код: 0, время: 1449 мс
+2026-10-05 10:34:05 INFO   Проверка веб-ресурса завершена: target=https://nntu.ru, код завершения=0
+2026-10-05 12:02:48 INFO   Команда пользователя: exit
+2026-10-05 12:02:48 INFO   Работа приложения завершена
+2026-10-06 11:53:35 INFO   Запуск приложения
+2026-10-06 11:53:35 INFO   Обнаруженная система: windows
+2026-10-06 11:53:35 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-06 11:53:35 INFO   Проверка конфигурации: ошибок нет
+2026-10-06 11:53:35 INFO   Проверка системных утилит:
+2026-10-06 11:53:35 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-06 11:53:35 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-06 11:53:35 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-06 11:53:35 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-06 11:53:35 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-06 11:53:35 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-06 11:53:47 INFO   Команда пользователя: help
+2026-10-06 11:54:06 INFO   Приложение остановлено пользователем
+2026-10-06 12:11:41 INFO   Запуск приложения
+2026-10-06 12:11:41 INFO   Обнаруженная система: windows
+2026-10-06 12:11:41 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-06 12:11:41 INFO   Проверка конфигурации: ошибок нет
+2026-10-06 12:11:42 INFO   Проверка системных утилит:
+2026-10-06 12:11:42 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-06 12:11:42 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-06 12:11:42 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-06 12:11:42 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-06 12:11:42 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-06 12:11:42 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-06 12:11:46 INFO   Команда пользователя: ping
+2026-10-06 12:11:46 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-10-06 12:11:46 INFO   Запуск внешней команды: ping -n 10 -w 2000 8.8.8.8
+2026-10-06 12:11:55 INFO   Команда завершена: ping -n 10 -w 2000 8.8.8.8, код: 0, время: 9284 мс
+2026-10-06 12:11:55 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-06 12:11:55 WARN   Проверка доступности: type=external, target=8.8.8.8, результат=warning
+2026-10-06 12:11:55 WARN   Средняя задержка 103 мс превышает порог профиля 100 мс
+2026-10-06 12:12:08 INFO   Команда пользователя: exit
+2026-10-06 12:12:08 INFO   Работа приложения завершена
+2026-10-06 12:35:46 INFO   Запуск приложения
+2026-10-06 12:35:46 INFO   Обнаруженная система: windows
+2026-10-06 12:35:46 INFO   Конфигурация загружена: профилей=7, профиль по умолчанию=home
+2026-10-06 12:35:46 INFO   Проверка конфигурации: ошибок нет
+2026-10-06 12:35:46 INFO   Проверка системных утилит:
+2026-10-06 12:35:46 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-06 12:35:46 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-06 12:35:46 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-06 12:35:46 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-06 12:35:46 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-06 12:35:46 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-06 12:35:59 INFO   Команда пользователя: help
+2026-10-06 12:36:24 INFO   Команда пользователя: profiles
+2026-10-06 12:36:56 INFO   Команда пользователя: help
+2026-10-06 12:37:17 INFO   Команда пользователя: diagnose
+2026-10-06 12:37:17 INFO   Проверка системных утилит:
+2026-10-06 12:37:17 INFO   [+] ipconfig  (C:\WINDOWS\system32\ipconfig.exe)
+2026-10-06 12:37:17 INFO   [+] ping  (C:\WINDOWS\system32\ping.exe)
+2026-10-06 12:37:17 INFO   [+] nslookup  (C:\WINDOWS\system32\nslookup.exe)
+2026-10-06 12:37:17 INFO   [+] tracert  (C:\WINDOWS\system32\tracert.exe)
+2026-10-06 12:37:17 INFO   [+] curl  (C:\WINDOWS\system32\curl.exe)
+2026-10-06 12:37:17 INFO   Проверка утилит завершена: available=5, missing=0
+2026-10-06 12:37:17 INFO   Начата диагностика: profile=university
+2026-10-06 12:37:17 INFO   Проверка интерфейсов: утилита=ipconfig
+2026-10-06 12:37:17 INFO   Запуск внешней команды: ipconfig /all
+2026-10-06 12:37:17 INFO   Команда завершена: ipconfig /all, код: 0, время: 87 мс
+2026-10-06 12:37:17 INFO   Проверка интерфейсов завершена: код завершения=0
+2026-10-06 12:37:17 INFO   Начата проверка доступности: type=gateway, target=10.203.39.36
+2026-10-06 12:37:17 INFO   Запуск внешней команды: ping -n 10 -w 2500 10.203.39.36
+2026-10-06 12:37:26 INFO   Команда завершена: ping -n 10 -w 2500 10.203.39.36, код: 0, время: 9179 мс
+2026-10-06 12:37:26 INFO   Проверка завершена: type=gateway, код завершения=0
+2026-10-06 12:37:26 INFO   Начата проверка доступности: type=external, target=1.1.1.1
+2026-10-06 12:37:26 INFO   Запуск внешней команды: ping -n 10 -w 2500 1.1.1.1
+2026-10-06 12:37:36 INFO   Команда завершена: ping -n 10 -w 2500 1.1.1.1, код: 0, время: 9191 мс
+2026-10-06 12:37:36 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-06 12:37:36 INFO   Начата проверка доступности: type=external, target=8.8.8.8
+2026-10-06 12:37:36 INFO   Запуск внешней команды: ping -n 10 -w 2500 8.8.8.8
+2026-10-06 12:37:45 INFO   Команда завершена: ping -n 10 -w 2500 8.8.8.8, код: 0, время: 9239 мс
+2026-10-06 12:37:45 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-06 12:37:45 INFO   Начата проверка доступности: type=external, target=9.9.9.9
+2026-10-06 12:37:45 INFO   Запуск внешней команды: ping -n 10 -w 2500 9.9.9.9
+2026-10-06 12:37:54 INFO   Команда завершена: ping -n 10 -w 2500 9.9.9.9, код: 0, время: 9237 мс
+2026-10-06 12:37:54 INFO   Проверка завершена: type=external, код завершения=0
+2026-10-06 12:37:54 INFO   Начата DNS-проверка: target=example.com
+2026-10-06 12:37:54 INFO   Запуск внешней команды: nslookup example.com
+2026-10-06 12:37:54 INFO   Команда завершена: nslookup example.com, код: 0, время: 179 мс
+2026-10-06 12:37:54 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-10-06 12:37:54 INFO   Запуск внешней команды: nslookup example.com
+2026-10-06 12:37:54 INFO   Команда завершена: nslookup example.com, код: 0, время: 42 мс
+2026-10-06 12:37:54 INFO   DNS-запрос: target=example.com, код завершения=0
+2026-10-06 12:37:54 INFO   DNS-проверка завершена: target=example.com, результат=success
+2026-10-06 12:37:54 INFO   Начата DNS-проверка: target=nntu.ru
+2026-10-06 12:37:54 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-10-06 12:37:55 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 173 мс
+2026-10-06 12:37:55 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-10-06 12:37:55 INFO   Запуск внешней команды: nslookup nntu.ru
+2026-10-06 12:37:55 INFO   Команда завершена: nslookup nntu.ru, код: 0, время: 43 мс
+2026-10-06 12:37:55 INFO   DNS-запрос: target=nntu.ru, код завершения=0
+2026-10-06 12:37:55 INFO   DNS-проверка завершена: target=nntu.ru, результат=success
+2026-10-06 12:37:55 INFO   Начата проверка веб-ресурса: target=https://example.com
+2026-10-06 12:37:55 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com
+2026-10-06 12:37:55 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} https://example.com, код: 0, время: 794 мс
+2026-10-06 12:37:55 INFO   Проверка веб-ресурса завершена: target=https://example.com, код завершения=0
+2026-10-06 12:37:55 INFO   Начата проверка веб-ресурса: target=http://example.com
+2026-10-06 12:37:55 INFO   Запуск внешней команды: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com
+2026-10-06 12:37:56 INFO   Команда завершена: curl --silent --head --location --max-time 20 --write-out __NETDIAG__ code=%{http_code} time=%{time_total} connect=%{time_connect} redirects=%{num_redirects} url=%{url_effective} ssl=%{ssl_verify_result} ip=%{remote_ip} http://example.com, код: 0, время: 428 мс
+2026-10-06 12:37:56 INFO   Проверка веб-ресурса завершена: target=http://example.com, код завершения=0
+2026-10-06 12:37:56 INFO   Начата трассировка: target=example.com
+2026-10-06 12:37:56 INFO   Запуск внешней команды: tracert -d -h 25 -w 1000 example.com
+2026-10-06 12:38:08 INFO   Команда завершена: tracert -d -h 25 -w 1000 example.com, код: 0, время: 12466 мс
+2026-10-06 12:38:08 INFO   Трассировка завершена: target=example.com, код завершения=0
+2026-10-06 12:38:08 WARN   Переходы без ответа: 7
+2026-10-06 12:38:08 INFO   Диагностика завершена: выполнено проверок=10
+2026-10-06 12:38:08 INFO   Заключение: нестабильное соединение
+2026-10-06 12:38:08 INFO   Прочитано запусков из истории: 9
+2026-10-06 12:38:08 INFO   Прочитано запусков из истории: 9
+2026-10-06 12:38:08 INFO   Запуск №10 сохранён в историю: D:\visualstudio\scala\new\lab1\diagnostic-history.json
+2026-10-06 12:38:08 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-10-2026-10-06 12-37-17.txt
+2026-10-06 12:39:48 INFO   Команда пользователя: report
+2026-10-06 12:39:48 INFO   Отчёт сохранён: D:\visualstudio\scala\new\lab1\reports\diagnostic-10-2026-10-06 12-37-17.txt
+2026-10-06 12:39:52 INFO   Команда пользователя: help
+2026-10-06 12:40:00 INFO   Команда пользователя: results
+2026-10-06 12:49:37 INFO   Команда пользователя: exit
+2026-10-06 12:49:37 INFO   Работа приложения завершена

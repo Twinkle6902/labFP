@@ -1,0 +1,184 @@
+{
+  "logFile": "network-diagnostic.log",
+  "historyFile": "diagnostic-history.json",
+  "reportDirectory": "reports",
+  "defaultProfile": "home",
+  "profiles": {
+    "home": {
+      "description": "Домашнее подключение",
+      "gateway": "auto",
+      "externalIpTargets": [
+        "1.1.1.1",
+        "8.8.8.8"
+      ],
+      "dnsNames": [
+        "example.com",
+        "wikipedia.org"
+      ],
+      "httpTargets": [
+        "https://example.com"
+      ],
+      "traceTarget": "example.com",
+      "pingCount": 10,
+      "timeoutMilliseconds": 2000,
+      "maximumRouteHops": 20,
+      "thresholds": {
+        "warningLatencyMilliseconds": 100,
+        "criticalLatencyMilliseconds": 300,
+        "warningPacketLossPercent": 5,
+        "criticalPacketLossPercent": 20,
+        "warningHttpTimeMilliseconds": 2000
+      }
+    },
+    "hotspot": {
+      "description": "Мобильная точка доступа",
+      "gateway": "auto",
+      "externalIpTargets": [
+        "1.1.1.1"
+      ],
+      "dnsNames": [
+        "example.com"
+      ],
+      "httpTargets": [
+        "https://example.com"
+      ],
+      "traceTarget": "example.com",
+      "pingCount": 6,
+      "timeoutMilliseconds": 3000,
+      "maximumRouteHops": 15,
+      "thresholds": {
+        "warningLatencyMilliseconds": 200,
+        "criticalLatencyMilliseconds": 600,
+        "warningPacketLossPercent": 10,
+        "criticalPacketLossPercent": 25,
+        "warningHttpTimeMilliseconds": 4000
+      }
+    },
+    "service": {
+      "description": "Проверка отдельного сервиса",
+      "gateway": "auto",
+      "externalIpTargets": [
+        "1.1.1.1"
+      ],
+      "dnsNames": [
+        "example.com"
+      ],
+      "httpTargets": [
+        "https://example.com",
+        "https://www.example.org"
+      ],
+      "traceTarget": "example.com",
+      "pingCount": 5,
+      "timeoutMilliseconds": 2000,
+      "maximumRouteHops": 20,
+      "thresholds": {
+        "warningLatencyMilliseconds": 120,
+        "criticalLatencyMilliseconds": 350,
+        "warningPacketLossPercent": 5,
+        "criticalPacketLossPercent": 20,
+        "warningHttpTimeMilliseconds": 2500
+      }
+    },
+    "test": {
+      "description": "��⮢� ��䨫�",
+      "gateway": "auto",
+      "externalIpTargets": [
+        "8.8.8.8"
+      ],
+      "dnsNames": [
+        "google.com"
+      ],
+      "httpTargets": [
+        "https://nntu.ru"
+      ],
+      "traceTarget": "nntu.ru",
+      "pingCount": 5,
+      "timeoutMilliseconds": 10000,
+      "maximumRouteHops": 10,
+      "thresholds": {
+        "warningLatencyMilliseconds": 100,
+        "criticalLatencyMilliseconds": 300,
+        "warningPacketLossPercent": 10,
+        "criticalPacketLossPercent": 20,
+        "warningHttpTimeMilliseconds": 2000
+      }
+    },
+    "test2": {
+      "description": "описания профиля",
+      "gateway": "auto",
+      "externalIpTargets": [
+        "1.1.1.1"
+      ],
+      "dnsNames": [
+        "nntu.ru"
+      ],
+      "httpTargets": [
+        "https://nntu.ru"
+      ],
+      "traceTarget": "nntu.ru",
+      "pingCount": 10,
+      "timeoutMilliseconds": 2000,
+      "maximumRouteHops": 10,
+      "thresholds": {
+        "warningLatencyMilliseconds": 80,
+        "criticalLatencyMilliseconds": 250,
+        "warningPacketLossPercent": 2,
+        "criticalPacketLossPercent": 10,
+        "warningHttpTimeMilliseconds": 2000
+      }
+    },
+    "university": {
+      "description": "Университетская сеть",
+      "gateway": "auto",
+      "externalIpTargets": [
+        "1.1.1.1",
+        "8.8.8.8",
+        "9.9.9.9"
+      ],
+      "dnsNames": [
+        "example.com",
+        "nntu.ru"
+      ],
+      "httpTargets": [
+        "https://example.com",
+        "http://example.com"
+      ],
+      "traceTarget": "example.com",
+      "pingCount": 10,
+      "timeoutMilliseconds": 2500,
+      "maximumRouteHops": 25,
+      "thresholds": {
+        "warningLatencyMilliseconds": 150,
+        "criticalLatencyMilliseconds": 400,
+        "warningPacketLossPercent": 10,
+        "criticalPacketLossPercent": 30,
+        "warningHttpTimeMilliseconds": 3000
+      }
+    },
+    "work": {
+      "description": "Рабочая сеть с внутренним шлюзом",
+      "gateway": "auto",
+      "externalIpTargets": [
+        "1.1.1.1"
+      ],
+      "dnsNames": [
+        "example.com",
+        "intranet.example.com"
+      ],
+      "httpTargets": [
+        "https://example.com"
+      ],
+      "traceTarget": "example.com",
+      "pingCount": 8,
+      "timeoutMilliseconds": 2000,
+      "maximumRouteHops": 20,
+      "thresholds": {
+        "warningLatencyMilliseconds": 80,
+        "criticalLatencyMilliseconds": 250,
+        "warningPacketLossPercent": 2,
+        "criticalPacketLossPercent": 10,
+        "warningHttpTimeMilliseconds": 1500
+      }
+    }
+  }
+}
