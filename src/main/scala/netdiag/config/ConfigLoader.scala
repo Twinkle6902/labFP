@@ -4,8 +4,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import scala.collection.mutable.ArrayBuffer
 import ujson.{Arr, Num, Obj, Str, Value}
-
-class ConfigException(message: String) extends RuntimeException(message)
+import netdiag.error.ConfigError
 
 object ConfigLoader:
 
@@ -17,46 +16,44 @@ object ConfigLoader:
     warningHttpTimeMilliseconds = 2000
   )
 
-  def load(path: Path): AppConfig =
+  def load(path: Path): Either[ConfigError, AppConfig] =
     if Files.exists(path) then
-      parse(readFile(path))
+      readFile(path).flatMap(parse)
     else
-      val config = parse(readDefaultTemplate())
-      save(path, config)
-      config
+      for
+        text <- readDefaultTemplate()
+        config <- parse(text)
+        _ <- save(path, config)
+      yield config
 
-  def reload(path: Path): AppConfig =
-    if !Files.exists(path) then
-      throw ConfigException(s"файл конфигурации не найден: $path")
-    parse(readFile(path))
+  def reload(path: Path): Either[ConfigError, AppConfig] =
+    if !Files.exists(path) then Left(ConfigError.FileMissing(path))
+    else readFile(path).flatMap(parse)
 
-  def save(path: Path, config: AppConfig): Unit =
+  def save(path: Path, config: AppConfig): Either[ConfigError, Unit] =
     try
       val parent = path.getParent
       if parent != null then Files.createDirectories(parent)
       val text = toJson(config).render(indent = 2)
       Files.write(path, text.getBytes(StandardCharsets.UTF_8))
+      Right(())
     catch
-      case _: Exception =>
-        throw ConfigException("не удалось сохранить конфигурацию")
+      case _: Exception => Left(ConfigError.WriteFailed(path))
 
-  def parse(text: String): AppConfig =
-    val root =
-      try
-        ujson.read(text)
-      catch
-        case _: Exception =>
-          throw ConfigException("не удалось разобрать конфигурацию: некорректный JSON")
-
-    val objectValue = asObj(root, "корень конфигурации")
-
-    AppConfig(
-      logFile = readString(objectValue, "logFile", "network-diagnostic.log"),
-      historyFile = readString(objectValue, "historyFile", "diagnostic-history.json"),
-      reportDirectory = readString(objectValue, "reportDirectory", "reports"),
-      defaultProfile = readString(objectValue, "defaultProfile", "home"),
-      profiles = readProfiles(objectValue)
-    )
+  def parse(text: String): Either[ConfigError, AppConfig] =
+    readJson(text).flatMap { root =>
+      asObj(root, "корень конфигурации").flatMap { objectValue =>
+        readProfiles(objectValue).map { profiles =>
+          AppConfig(
+            logFile = readString(objectValue, "logFile", "network-diagnostic.log"),
+            historyFile = readString(objectValue, "historyFile", "diagnostic-history.json"),
+            reportDirectory = readString(objectValue, "reportDirectory", "reports"),
+            defaultProfile = readString(objectValue, "defaultProfile", "home"),
+            profiles = profiles
+          )
+        }
+      }
+    }
 
   def toJson(config: AppConfig): Obj =
     val profilesValue = Obj()
@@ -83,16 +80,21 @@ object ConfigLoader:
 
     Obj.from(List(
       ("description", Str(profile.description)),
-      ("gateway", Str(profile.gateway)),
+      ("gateway", Str(gatewayText(profile.gateway))),
       ("externalIpTargets", stringArray(profile.externalIpTargets)),
       ("dnsNames", stringArray(profile.dnsNames)),
       ("httpTargets", stringArray(profile.httpTargets)),
-      ("traceTarget", Str(profile.traceTarget)),
+      ("traceTarget", optionalString(profile.traceTarget)),
       ("pingCount", Num(profile.pingCount)),
       ("timeoutMilliseconds", Num(profile.timeoutMilliseconds)),
       ("maximumRouteHops", Num(profile.maximumRouteHops)),
       ("thresholds", thresholdsValue)
     ))
+
+  private def gatewayText(gateway: Gateway): String =
+    gateway match
+      case Gateway.Auto           => "auto"
+      case Gateway.Address(value) => value
 
   private def stringArray(values: List[String]): Value =
     val buffer = ArrayBuffer[Value]()
@@ -100,57 +102,86 @@ object ConfigLoader:
       buffer += Str(item)
     Arr(buffer)
 
-  private def readProfiles(root: Obj): Map[String, Profile] =
-    val result = Map.newBuilder[String, Profile]
+  private def optionalString(value: Option[String]): Value =
+    value match
+      case Some(text) => Str(text)
+      case None       => ujson.Null
+
+  private def readJson(text: String): Either[ConfigError, Value] =
+    try Right(ujson.read(text))
+    catch case _: Exception => Left(ConfigError.ParseFailed)
+
+  private def readProfiles(root: Obj): Either[ConfigError, Map[String, Profile]] =
     root.value.get("profiles") match
-      case None => ()
+      case None => Right(Map.empty)
       case Some(value) =>
-        val profilesValue = asObj(value, "раздел profiles")
-        for (name, profileValue) <- profilesValue.value do
-          val profileObject = asObj(profileValue, s"профиль '$name'")
-          result += (name -> readProfile(name, profileObject))
-    result.result()
+        asObj(value, "раздел profiles").flatMap { profilesValue =>
+          val parsed = profilesValue.value.toList.map { (name, profileValue) =>
+            asObj(profileValue, s"профиль '$name'")
+              .flatMap(objectValue => readProfile(name, objectValue))
+              .map(profile => (name, profile))
+          }
+          sequence(parsed).map(items => items.toMap)
+        }
 
-  private def readProfile(name: String, value: Obj): Profile =
-    val thresholdsValue = value.value.get("thresholds") match
-      case Some(item) => asObj(item, s"раздел thresholds профиля '$name'")
-      case None        => Obj()
+  private def readProfile(name: String, value: Obj): Either[ConfigError, Profile] =
+    val thresholdsResult = value.value.get("thresholds") match
+      case Some(item) => asObj(item, s"раздел thresholds профиля '$name'").map(readThresholds)
+      case None       => Right(DefaultThresholds)
 
-    val thresholds = Thresholds(
+    thresholdsResult.map { thresholds =>
+      Profile(
+        name = name,
+        description = readString(value, "description", ""),
+        gateway = readGateway(value),
+        externalIpTargets = readStringList(value, "externalIpTargets"),
+        dnsNames = readStringList(value, "dnsNames"),
+        httpTargets = readStringList(value, "httpTargets"),
+        traceTarget = readOptionalString(value, "traceTarget"),
+        pingCount = readInt(value, "pingCount", 4),
+        timeoutMilliseconds = readInt(value, "timeoutMilliseconds", 2000),
+        maximumRouteHops = readInt(value, "maximumRouteHops", 20),
+        thresholds = thresholds
+      )
+    }
+
+  private def readThresholds(value: Obj): Thresholds =
+    Thresholds(
       warningLatencyMilliseconds = readInt(
-        thresholdsValue, "warningLatencyMilliseconds", DefaultThresholds.warningLatencyMilliseconds),
+        value, "warningLatencyMilliseconds", DefaultThresholds.warningLatencyMilliseconds),
       criticalLatencyMilliseconds = readInt(
-        thresholdsValue, "criticalLatencyMilliseconds", DefaultThresholds.criticalLatencyMilliseconds),
+        value, "criticalLatencyMilliseconds", DefaultThresholds.criticalLatencyMilliseconds),
       warningPacketLossPercent = readDouble(
-        thresholdsValue, "warningPacketLossPercent", DefaultThresholds.warningPacketLossPercent),
+        value, "warningPacketLossPercent", DefaultThresholds.warningPacketLossPercent),
       criticalPacketLossPercent = readDouble(
-        thresholdsValue, "criticalPacketLossPercent", DefaultThresholds.criticalPacketLossPercent),
+        value, "criticalPacketLossPercent", DefaultThresholds.criticalPacketLossPercent),
       warningHttpTimeMilliseconds = readInt(
-        thresholdsValue, "warningHttpTimeMilliseconds", DefaultThresholds.warningHttpTimeMilliseconds)
+        value, "warningHttpTimeMilliseconds", DefaultThresholds.warningHttpTimeMilliseconds)
     )
 
-    Profile(
-      name = name,
-      description = readString(value, "description", ""),
-      gateway = readString(value, "gateway", "auto"),
-      externalIpTargets = readStringList(value, "externalIpTargets"),
-      dnsNames = readStringList(value, "dnsNames"),
-      httpTargets = readStringList(value, "httpTargets"),
-      traceTarget = readString(value, "traceTarget", ""),
-      pingCount = readInt(value, "pingCount", 4),
-      timeoutMilliseconds = readInt(value, "timeoutMilliseconds", 2000),
-      maximumRouteHops = readInt(value, "maximumRouteHops", 20),
-      thresholds = thresholds
-    )
+  private def readGateway(value: Obj): Gateway =
+    val text = readString(value, "gateway", "auto").trim
+    if text.toLowerCase == "auto" then Gateway.Auto else Gateway.Address(text)
 
-  private def asObj(value: Value, what: String): Obj =
-    if value.isInstanceOf[Obj] then value.asInstanceOf[Obj]
-    else throw ConfigException(s"$what должен быть объектом JSON")
+  private def sequence[A](values: List[Either[ConfigError, A]]): Either[ConfigError, List[A]] =
+    values match
+      case Nil                  => Right(Nil)
+      case Left(error) :: _     => Left(error)
+      case Right(value) :: rest => sequence(rest).map(others => value :: others)
+
+  private def asObj(value: Value, what: String): Either[ConfigError, Obj] =
+    if value.isInstanceOf[Obj] then Right(value.asInstanceOf[Obj])
+    else Left(ConfigError.NotAnObject(what))
 
   private def readString(value: Obj, field: String, default: String): String =
     value.value.get(field) match
       case Some(item) if item.isInstanceOf[Str] => item.str
       case _                                    => default
+
+  private def readOptionalString(value: Obj, field: String): Option[String] =
+    readString(value, field, "").trim match
+      case ""    => None
+      case other => Some(other)
 
   private def readInt(value: Obj, field: String, default: Int): Int =
     value.value.get(field) match
@@ -165,24 +196,16 @@ object ConfigLoader:
   private def readStringList(value: Obj, field: String): List[String] =
     value.value.get(field) match
       case Some(item) if item.isInstanceOf[Arr] =>
-        val result = List.newBuilder[String]
-        for element <- item.asInstanceOf[Arr].value.toList do
-          if element.isInstanceOf[Str] then result += element.str
-        result.result()
+        item.asInstanceOf[Arr].value.toList.collect { case element if element.isInstanceOf[Str] => element.str }
       case _ => List.empty
 
-  private def readFile(path: Path): String =
-    try
-      String(Files.readAllBytes(path), StandardCharsets.UTF_8)
-    catch
-      case _: Exception =>
-        throw ConfigException("не удалось прочитать файл конфигурации")
+  private def readFile(path: Path): Either[ConfigError, String] =
+    try Right(String(Files.readAllBytes(path), StandardCharsets.UTF_8))
+    catch case _: Exception => Left(ConfigError.ReadFailed(path))
 
-  private def readDefaultTemplate(): String =
+  private def readDefaultTemplate(): Either[ConfigError, String] =
     val stream = getClass.getResourceAsStream("/default-config.json")
-    if stream == null then
-      throw ConfigException("не найден встроенный шаблон конфигурации default-config.json")
-    try
-      String(stream.readAllBytes(), StandardCharsets.UTF_8)
-    finally
-      stream.close()
+    if stream == null then Left(ConfigError.TemplateMissing)
+    else
+      try Right(String(stream.readAllBytes(), StandardCharsets.UTF_8))
+      finally stream.close()

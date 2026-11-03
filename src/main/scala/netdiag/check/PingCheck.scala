@@ -23,13 +23,13 @@ class PingCheck(runner: CommandRunner, logger: Logger):
       val limit = profile.timeoutMilliseconds.toLong * profile.pingCount.toLong + startReserveMilliseconds
       val result = runner.run(toolName, arguments, limit)
       val finishedAt = Instant.now()
-      logger.info(s"Проверка завершена: type=${kind.label}, код завершения=${result.exitCode}")
+      logger.info(s"Проверка завершена: type=${kind.label}, код завершения=${result.exitCodeText}")
 
       if result.startError.isDefined then return processFailed(kind, target, startedAt, finishedAt, result)
 
       PingParser.parse(result.allOutput) match
-        case None => formatNotRecognized(kind, target, startedAt, finishedAt, result)
-        case Some(statistics) =>
+        case Left(_) => formatNotRecognized(kind, target, startedAt, finishedAt, result)
+        case Right(statistics) =>
           buildResult(kind, target, startedAt, finishedAt, result, statistics, profile.thresholds)
     catch
       case error: Exception => internalError(kind, target, startedAt, error)
@@ -43,28 +43,30 @@ class PingCheck(runner: CommandRunner, logger: Logger):
       statistics: PingStatistics,
       thresholds: Thresholds
   ): PingResult =
-    val warnings = List.newBuilder[String]
-    if result.timedOut then warnings += s"Превышено время ожидания: $target"
-    if statistics.sent == 0 then warnings += s"Узел $target не найден"
-    if !statistics.answered && kind == CheckType.ExternalPing then
-      warnings += "Внешний узел не отвечает на ping: некоторые узлы блокируют ICMP-запросы"
-    if statistics.timeoutsInRow >= 2 then
-      warnings += s"Обнаружены пропуски подряд: ${statistics.timeoutsInRow}"
-    if statistics.lossPercent >= thresholds.warningPacketLossPercent then
-      warnings += f"Потери пакетов: ${statistics.lossPercent}%.0f %% превышают порог профиля ${thresholds.warningPacketLossPercent}%.0f %%"
-    statistics.avgMs.foreach { value =>
-      if value >= thresholds.warningLatencyMilliseconds then
-        warnings += s"Средняя задержка $value мс превышает порог профиля ${thresholds.warningLatencyMilliseconds} мс"
-    }
-    if !statistics.avgMs.exists(value => value >= thresholds.warningLatencyMilliseconds) then
-      statistics.maxMs.foreach { value =>
-        if value >= thresholds.warningLatencyMilliseconds then
-          warnings += s"Максимальная задержка $value мс превышает порог профиля ${thresholds.warningLatencyMilliseconds} мс"
-      }
+    val warnings = List(
+      Option.when(result.timedOut)(s"Превышено время ожидания: $target"),
+      Option.when(statistics.sent == 0)(s"Узел $target не найден"),
+      Option.when(!statistics.answered && kind == CheckType.ExternalPing)(
+        "Внешний узел не отвечает на ping: некоторые узлы блокируют ICMP-запросы"
+      ),
+      Option.when(statistics.timeoutsInRow >= 2)(s"Обнаружены пропуски подряд: ${statistics.timeoutsInRow}"),
+      Option.when(statistics.lossPercent >= thresholds.warningPacketLossPercent)(
+        f"Потери пакетов: ${statistics.lossPercent}%.0f %% превышают порог профиля ${thresholds.warningPacketLossPercent}%.0f %%"
+      ),
+      statistics.avgMs
+        .filter(value => value >= thresholds.warningLatencyMilliseconds)
+        .map(value => s"Средняя задержка $value мс превышает порог профиля ${thresholds.warningLatencyMilliseconds} мс"),
+      Option
+        .when(!statistics.avgMs.exists(value => value >= thresholds.warningLatencyMilliseconds))(
+          statistics.maxMs.filter(value => value >= thresholds.warningLatencyMilliseconds)
+        )
+        .flatten
+        .map(value => s"Максимальная задержка $value мс превышает порог профиля ${thresholds.warningLatencyMilliseconds} мс")
+    ).flatten
 
-    val warningList = warnings.result()
+    val warningList = warnings
     val status = evaluateStatus(kind, statistics, thresholds, result.timedOut)
-    logWarnings(kind, target, status, statistics, warningList)
+    logWarnings(kind, target, status, warningList)
 
     PingResult(
       kind = kind,
@@ -117,7 +119,6 @@ class PingCheck(runner: CommandRunner, logger: Logger):
       kind: CheckType,
       target: String,
       status: CheckStatus,
-      statistics: PingStatistics,
       warnings: List[String]
   ): Unit =
     if status == CheckStatus.Success then ()
@@ -155,7 +156,7 @@ class PingCheck(runner: CommandRunner, logger: Logger):
   private def internalError(kind: CheckType, target: String, startedAt: Instant, error: Exception): PingResult =
     logger.error(s"Проверка доступности $target завершилась внутренней ошибкой", error)
     emptyResult(kind, target, startedAt, Instant.now(), CheckStatus.Failed,
-      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), -1, "", complete = false)
+      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), None, "", complete = false)
 
   private def emptyResult(
       kind: CheckType,
@@ -164,7 +165,7 @@ class PingCheck(runner: CommandRunner, logger: Logger):
       finishedAt: Instant,
       status: CheckStatus,
       warnings: List[String],
-      exitCode: Int = -1,
+      exitCode: Option[Int] = None,
       rawOutput: String = "",
       complete: Boolean = false
   ): PingResult =

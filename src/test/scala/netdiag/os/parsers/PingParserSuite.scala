@@ -1,6 +1,13 @@
 package netdiag.os.parsers
 
+import netdiag.error.ParseError
+
 class PingParserSuite extends munit.FunSuite:
+
+  private def recognized(text: String): PingStatistics =
+    PingParser.parse(text) match
+      case Right(value) => value
+      case Left(error)  => fail(s"вывод ping не распознан: ${error.describe.mkString("; ")}")
 
   private val russianOk =
     """
@@ -50,21 +57,21 @@ class PingParserSuite extends munit.FunSuite:
       |""".stripMargin
 
   test("русский вывод: число отправленных, полученных и потерянных пакетов") {
-    val statistics = PingParser.parse(russianOk).get
+    val statistics = recognized(russianOk)
     assertEquals(statistics.sent, 4)
     assertEquals(statistics.received, 4)
     assertEquals(statistics.lossPercent, 0.0)
   }
 
   test("русский вывод: минимальная, максимальная и средняя задержка") {
-    val statistics = PingParser.parse(russianWithLoss).get
+    val statistics = recognized(russianWithLoss)
     assertEquals(statistics.minMs, Some(21L))
     assertEquals(statistics.maxMs, Some(184L))
     assertEquals(statistics.avgMs, Some(102L))
   }
 
   test("английский вывод разбирается так же, как русский") {
-    val statistics = PingParser.parse(englishOk).get
+    val statistics = recognized(englishOk)
     assertEquals(statistics.sent, 2)
     assertEquals(statistics.received, 2)
     assertEquals(statistics.minMs, Some(9L))
@@ -73,12 +80,12 @@ class PingParserSuite extends munit.FunSuite:
   }
 
   test("процент потерь берётся из вывода") {
-    val statistics = PingParser.parse(russianWithLoss).get
+    val statistics = recognized(russianWithLoss)
     assertEquals(statistics.lossPercent, 50.0)
   }
 
   test("последовательные пропуски подсчитываются") {
-    val statistics = PingParser.parse(russianWithLoss).get
+    val statistics = recognized(russianWithLoss)
     assertEquals(statistics.timeoutsInRow, 1)
   }
 
@@ -95,21 +102,21 @@ class PingParserSuite extends munit.FunSuite:
         |Приблизительное время приема-передачи в мс:
         |    Минимальное = 10мсек, Максимальное = 10 мсек, Среднее = 10 мсек
         |""".stripMargin
-    val statistics = PingParser.parse(text).get
+    val statistics = recognized(text)
     assertEquals(statistics.timeoutsInRow, 2)
   }
 
   test("недоступный узел: пакеты не отправлены, потери 100 процентов") {
-    val statistics = PingParser.parse(unreachable).get
+    val statistics = recognized(unreachable)
     assertEquals(statistics.sent, 0)
     assertEquals(statistics.received, 0)
     assertEquals(statistics.lossPercent, 100.0)
-    assert(statistics.recognized, "вывод узла без статистики распознан")
+    assert(!statistics.answered, "узел не должен считаться ответившим")
   }
 
   test("неожиданный вывод не распознаётся") {
-    assertEquals(PingParser.parse(""), None)
-    assertEquals(PingParser.parse("какой-то посторонний текст"), None)
+    assertEquals(PingParser.parse(""), Left(ParseError.EmptyOutput("ping")))
+    assertEquals(PingParser.parse("какой-то посторонний текст"), Left(ParseError.UnrecognizedFormat("ping")))
   }
 
   test("процент потерь вычисляется, если в выводе его нет") {
@@ -120,7 +127,7 @@ class PingParserSuite extends munit.FunSuite:
         |Приблизительное время приема-передачи в мс:
         |    Минимальное = 21мсек, Максимальное = 30 мсек, Среднее = 25 мсек
         |""".stripMargin
-    val statistics = PingParser.parse(text).get
+    val statistics = recognized(text)
     assertEquals(statistics.lossPercent, 10.0)
   }
 
@@ -137,7 +144,7 @@ class PingParserSuite extends munit.FunSuite:
         |Approximate round trip times in milli-seconds:
         |    Minimum = 0ms, Maximum = 0ms, Average = 0ms
         |""".stripMargin
-    val statistics = PingParser.parse(text).get
+    val statistics = recognized(text)
     assertEquals(statistics.sent, 2)
     assertEquals(statistics.received, 2)
     assertEquals(statistics.lossPercent, 0.0)

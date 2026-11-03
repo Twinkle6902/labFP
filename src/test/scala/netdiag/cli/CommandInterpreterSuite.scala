@@ -1,58 +1,58 @@
 package netdiag.cli
 
 import netdiag.cli.CommandInterpreter.helpLines
+import netdiag.error.CommandError
 import munit.FunSuite
 
 /** Проверка разбора команд, введённых пользователем. */
 class CommandInterpreterSuite extends FunSuite:
 
   test("пустая строка не считается командой"):
-    assertEquals(CommandInterpreter.parse(""), Command.Empty)
-    assertEquals(CommandInterpreter.parse("   "), Command.Empty)
+    assertEquals(CommandInterpreter.parse(""), Right(None))
+    assertEquals(CommandInterpreter.parse("   "), Right(None))
 
   test("команды без параметров разбираются без параметров"):
-    assertEquals(CommandInterpreter.parse("profiles"), Command.Profiles)
-    assertEquals(CommandInterpreter.parse("RESULTS"), Command.Results)
-    assertEquals(CommandInterpreter.parse("history"), Command.History)
-    assertEquals(CommandInterpreter.parse("report"), Command.Report)
-    assertEquals(CommandInterpreter.parse("reload"), Command.Reload)
-    assertEquals(CommandInterpreter.parse("newprofile"), Command.NewProfile)
-    assertEquals(CommandInterpreter.parse("help"), Command.Help)
-    assertEquals(CommandInterpreter.parse("exit"), Command.Exit)
+    assertEquals(CommandInterpreter.parse("profiles"), Right(Some(Command.Profiles)))
+    assertEquals(CommandInterpreter.parse("RESULTS"), Right(Some(Command.Results)))
+    assertEquals(CommandInterpreter.parse("history"), Right(Some(Command.History)))
+    assertEquals(CommandInterpreter.parse("report"), Right(Some(Command.Report)))
+    assertEquals(CommandInterpreter.parse("reload"), Right(Some(Command.Reload)))
+    assertEquals(CommandInterpreter.parse("newprofile"), Right(Some(Command.NewProfile)))
+    assertEquals(CommandInterpreter.parse("help"), Right(Some(Command.Help)))
+    assertEquals(CommandInterpreter.parse("exit"), Right(Some(Command.Exit)))
 
   test("диагностика работает без имени профиля и с ним"):
-    assertEquals(CommandInterpreter.parse("diagnose"), Command.Diagnose(None))
-    assertEquals(CommandInterpreter.parse("diagnose home"), Command.Diagnose(Some("home")))
+    assertEquals(CommandInterpreter.parse("diagnose"), Right(Some(Command.Diagnose(None))))
+    assertEquals(CommandInterpreter.parse("diagnose home"), Right(Some(Command.Diagnose(Some("home")))))
 
   test("одиночные проверки требуют параметр"):
-    assertEquals(CommandInterpreter.parse("ping 1.1.1.1"), Command.Ping("1.1.1.1"))
-    assertEquals(CommandInterpreter.parse("ping gateway"), Command.Ping("gateway"))
-    assertEquals(CommandInterpreter.parse("dns example.com"), Command.Dns("example.com"))
-    assertEquals(CommandInterpreter.parse("http https://example.com"), Command.Http("https://example.com"))
-    assertEquals(CommandInterpreter.parse("tracert example.com"), Command.Trace("example.com"))
-    assertEquals(CommandInterpreter.parse("use home"), Command.SelectProfile("home"))
+    assertEquals(CommandInterpreter.parse("ping 1.1.1.1"), Right(Some(Command.Ping("1.1.1.1"))))
+    assertEquals(CommandInterpreter.parse("ping gateway"), Right(Some(Command.Ping("gateway"))))
+    assertEquals(CommandInterpreter.parse("dns example.com"), Right(Some(Command.Dns("example.com"))))
+    assertEquals(CommandInterpreter.parse("http https://example.com"), Right(Some(Command.Http("https://example.com"))))
+    assertEquals(CommandInterpreter.parse("tracert example.com"), Right(Some(Command.Trace("example.com"))))
+    assertEquals(CommandInterpreter.parse("use home"), Right(Some(Command.SelectProfile("home"))))
 
-  test("неизвестная команда объясняет ошибку"):
-    CommandInterpreter.parse("абракадабра") match
-      case Command.Error(message) => assert(message.contains("неизвестная команда"))
-      case other                   => fail(s"ожидалась ошибка, получено: $other")
+  test("неизвестная команда представлена отдельным вариантом ошибки"):
+    assertEquals(CommandInterpreter.parse("абракадабра"), Left(CommandError.UnknownCommand("абракадабра")))
+    assert(CommandError.UnknownCommand("абракадабра").describe.head.contains("неизвестная команда"))
 
   test("команда без обязательного параметра объясняет ошибку"):
-    CommandInterpreter.parse("ping") match
-      case Command.Error(message) => assert(message.contains("не хватает параметра"))
-      case other                   => fail(s"ожидалась ошибка, получено: $other")
+    assertEquals(CommandInterpreter.parse("ping"), Left(CommandError.MissingArgument("ping")))
+    assert(CommandError.MissingArgument("ping").describe.head.contains("не хватает параметра"))
 
   test("сравнение требует два номера запуска"):
-    assertEquals(CommandInterpreter.parse("compare 3 4"), Command.Compare(3, 4))
-    CommandInterpreter.parse("compare 3") match
-      case Command.Error(message) => assert(message.contains("два номера запуска"))
-      case other                   => fail(s"ожидалась ошибка, получено: $other")
-    CommandInterpreter.parse("compare один два") match
-      case Command.Error(message) => assert(message.contains("должны быть числами"))
-      case other                   => fail(s"ожидалась ошибка, получено: $other")
+    assertEquals(CommandInterpreter.parse("compare 3 4"), Right(Some(Command.Compare(3, 4))))
+    assertEquals(CommandInterpreter.parse("compare 3"), Left(CommandError.CompareNeedsTwoNumbers))
+    assertEquals(CommandInterpreter.parse("compare один два"), Left(CommandError.NotANumber("один")))
+    assert(CommandError.CompareNeedsTwoNumbers.describe.head.contains("два номера запуска"))
+    assert(CommandError.NotANumber("один").describe.head.contains("должны быть числами"))
+
+  test("разные причины ошибок различаются"):
+    assert(CommandInterpreter.parse("абракадабра") != CommandInterpreter.parse("ping"))
 
   test("лишние пробелы не мешают разбору"):
-    assertEquals(CommandInterpreter.parse("  dns    example.com  "), Command.Dns("example.com"))
+    assertEquals(CommandInterpreter.parse("  dns    example.com  "), Right(Some(Command.Dns("example.com"))))
 
   test("справка перечисляет основные команды"):
     val text = helpLines.mkString("\n")
@@ -66,6 +66,3 @@ class CommandInterpreterSuite extends FunSuite:
     assertEquals(Command.Diagnose(Some("профиль")).label, "diagnose")
     assertEquals(Command.SelectProfile("профиль").label, "use")
     assertEquals(Command.Compare(1, 2).label, "compare")
-    assertEquals(Command.Empty.label, "empty")
-    CommandInterpreter.parse("абракадабра").label match
-      case value => assert(value.startsWith("ошибка"))

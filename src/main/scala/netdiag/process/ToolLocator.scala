@@ -44,33 +44,20 @@ object ToolLocator:
 
   def check(names: List[String]): ToolReport =
     val directories = pathDirectories()
-    val statuses = List.newBuilder[ToolStatus]
-    for name <- names do
+    ToolReport(names.map { name =>
       val found = findExecutable(name, directories)
-      statuses += ToolStatus(name, found.isDefined, found)
-    ToolReport(statuses.result())
+      ToolStatus(name, found.isDefined, found)
+    })
 
   def pathDirectories(): List[Path] =
-    val value = System.getenv("PATH")
-    if value == null then List.empty
-    else
-      val result = List.newBuilder[Path]
-      for part <- value.split(java.io.File.pathSeparator).toList do
-        val text = part.trim
-        if text.nonEmpty then
-          try result += Paths.get(text)
-          catch case _: Exception => ()
-      result.result()
+    Option(System.getenv("PATH")).toList
+      .flatMap(value => value.split(java.io.File.pathSeparator).toList)
+      .map(part => part.trim)
+      .filter(text => text.nonEmpty)
+      .flatMap(text => try Some(Paths.get(text)) catch case _: Exception => None)
 
   def findExecutable(name: String, directories: List[Path]): Option[String] =
-    var result: Option[String] = None
-    var directoryIndex = 0
-    while result.isEmpty && directoryIndex < directories.length do
-      val directory = directories(directoryIndex)
-      var extensionIndex = 0
-      while result.isEmpty && extensionIndex < windowsExtensions.length do
-        val candidate = directory.resolve(name + windowsExtensions(extensionIndex))
-        if Files.isRegularFile(candidate) then result = Some(candidate.toString)
-        extensionIndex += 1
-      directoryIndex += 1
-    result
+    directories.view
+      .flatMap(directory => windowsExtensions.map(extension => directory.resolve(name + extension)))
+      .find(candidate => Files.isRegularFile(candidate))
+      .map(candidate => candidate.toString)

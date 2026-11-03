@@ -21,7 +21,7 @@ class HttpCheck(runner: CommandRunner, logger: Logger):
       val arguments = OsDetector.httpArguments(url, maxTimeSeconds)
       val result = runner.run(toolName, arguments, (maxTimeSeconds + 5) * 1000L)
       val finishedAt = Instant.now()
-      logger.info(s"Проверка веб-ресурса завершена: target=$url, код завершения=${result.exitCode}")
+      logger.info(s"Проверка веб-ресурса завершена: target=$url, код завершения=${result.exitCodeText}")
 
       if result.startError.isDefined then return processFailed(url, startedAt, finishedAt, result)
 
@@ -57,21 +57,20 @@ class HttpCheck(runner: CommandRunner, logger: Logger):
       case error: Exception => internalError(url, startedAt, error)
 
   private def collectWarnings(url: String, info: HttpInfo, timedOut: Boolean, slowThresholdMs: Int): List[String] =
-    val warnings = List.newBuilder[String]
-    if info.tlsError then warnings += s"Ошибка TLS при обращении к $url"
-    if info.timedOut || timedOut then warnings += s"Превышено время ожидания: $url"
-    if info.code.exists(code => code >= 400) then
-      warnings += s"Сервер вернул код ответа: ${info.code.getOrElse(0)}"
-    if !info.code.isDefined && info.errorMessage.isEmpty then
-      warnings += s"Формат вывода curl не распознан для $url"
-    if info.elapsedMs > slowThresholdMs then
-      warnings += s"Медленный ответ: ${info.elapsedMs} мс"
-    warnings.result()
+    List(
+      Option.when(info.tlsError)(s"Ошибка TLS при обращении к $url"),
+      Option.when(info.timedOut || timedOut)(s"Превышено время ожидания: $url"),
+      info.code.filter(code => code >= 400).map(code => s"Сервер вернул код ответа: $code"),
+      Option.when(info.code.isEmpty && info.errorMessage.isEmpty)(
+        s"Формат вывода curl не распознан для $url"
+      ),
+      Option.when(info.elapsedMs > slowThresholdMs)(s"Медленный ответ: ${info.elapsedMs} мс")
+    ).flatten
 
   private def evaluateStatus(info: HttpInfo, slowThresholdMs: Int, timedOut: Boolean): CheckStatus =
     if info.tlsError then CheckStatus.Failed
     else if info.timedOut || timedOut then CheckStatus.Failed
-    else if !info.code.isDefined then CheckStatus.Failed
+    else if info.code.isEmpty then CheckStatus.Failed
     else if info.code.exists(code => code >= 400) then CheckStatus.Warning
     else if info.elapsedMs > slowThresholdMs then CheckStatus.Warning
     else CheckStatus.Success
@@ -93,7 +92,7 @@ class HttpCheck(runner: CommandRunner, logger: Logger):
   private def internalError(url: String, startedAt: Instant, error: Exception): HttpResult =
     logger.error(s"Проверка веб-ресурса $url завершилась внутренней ошибкой", error)
     emptyResult(url, startedAt, Instant.now(), CheckStatus.Failed,
-      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), -1, "", complete = false)
+      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), None, "", complete = false)
 
   private def emptyResult(
       url: String,
@@ -101,7 +100,7 @@ class HttpCheck(runner: CommandRunner, logger: Logger):
       finishedAt: Instant,
       status: CheckStatus,
       warnings: List[String],
-      exitCode: Int = -1,
+      exitCode: Option[Int] = None,
       rawOutput: String = "",
       complete: Boolean = false
   ): HttpResult =

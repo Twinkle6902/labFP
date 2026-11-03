@@ -1,8 +1,7 @@
 package netdiag.check
 
-import netdiag.config.{Profile, Thresholds}
+import netdiag.config.{Gateway, Profile, Thresholds}
 import netdiag.log.Logger
-import netdiag.model.{CheckStatus, CheckType}
 import netdiag.os.OsDetector
 
 /** Общий профиль для тестов проверок. */
@@ -19,11 +18,11 @@ object CheckFixtures:
   val profile: Profile = Profile(
     name = "test",
     description = "Профиль для тестов",
-    gateway = "192.168.1.1",
+    gateway = Gateway.Address("192.168.1.1"),
     externalIpTargets = List("1.1.1.1"),
     dnsNames = List("example.com"),
     httpTargets = List("https://example.com"),
-    traceTarget = "example.com",
+    traceTarget = Some("example.com"),
     pingCount = 4,
     timeoutMilliseconds = 2000,
     maximumRouteHops = 20,

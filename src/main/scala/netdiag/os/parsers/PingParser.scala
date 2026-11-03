@@ -1,5 +1,7 @@
 package netdiag.os.parsers
 
+import netdiag.error.ParseError
+
 case class PingStatistics(
     sent: Int,
     received: Int,
@@ -7,12 +9,13 @@ case class PingStatistics(
     minMs: Option[Long],
     avgMs: Option[Long],
     maxMs: Option[Long],
-    timeoutsInRow: Int,
-  recognized: Boolean
+    timeoutsInRow: Int
 ):
   def answered: Boolean = received > 0
 
 object PingParser:
+
+  private val toolName = "ping"
 
   private val timeoutWords = List(
     "превышен интервал ожидания", "истекло время ожидания",
@@ -24,97 +27,84 @@ object PingParser:
     "could not find host", "transmit failed"
   )
 
-  def parse(output: String): Option[PingStatistics] =
-    val allLines = TextTools.lines(output)
-    if allLines.isEmpty then return parseFailure
-    if TextTools.containsAny(output, unreachableWords) then return Some(pingUnreachable)
+  private val unreachableStatistics = PingStatistics(
+    sent = 0,
+    received = 0,
+    lossPercent = 100.0,
+    minMs = None,
+    avgMs = None,
+    maxMs = None,
+    timeoutsInRow = 0
+  )
 
+  /** Разбирает вывод ping; Left означает, что вывод пуст или не распознан. */
+  def parse(output: String): Either[ParseError, PingStatistics] =
+    val allLines = TextTools.lines(output)
+    if allLines.isEmpty then Left(ParseError.EmptyOutput(toolName))
+    else if TextTools.containsAny(output, unreachableWords) then Right(unreachableStatistics)
+    else statisticsOf(allLines).toRight(ParseError.UnrecognizedFormat(toolName))
+
+  private def statisticsOf(allLines: List[String]): Option[PingStatistics] =
     val candidates = candidateLines(allLines)
-    val packetIndex = findPacketLineIndex(allLines, candidates)
-    if packetIndex < 0 then parseFailure
-    else
-      val packetValues = candidates.find(entry => entry._1 == packetIndex).get._2
-      val sent = packetValues(0).toInt
-      val received = packetValues(1).toInt
-      val loss = findLossPercent(allLines, packetIndex, sent, received)
+    for
+      packetIndex <- findPacketLineIndex(allLines, candidates)
+      packetValues <- candidates.collectFirst {
+        case (index, values) if index == packetIndex => values
+      }
+      sentValue <- packetValues.headOption
+      receivedValue <- packetValues.lift(1)
+    yield
+      val sent = sentValue.toInt
+      val received = receivedValue.toInt
       val times = firstValuesAfter(candidates, packetIndex)
-      val statistics = PingStatistics(
+      PingStatistics(
         sent = sent,
         received = received,
-        lossPercent = loss,
-        minMs = times.map(values => values(0)),
-        avgMs = times.map(values => values(2)),
-        maxMs = times.map(values => values(1)),
-        timeoutsInRow = countTimeoutsInRow(allLines),
-        recognized = true
+        lossPercent = findLossPercent(allLines, packetIndex, sent, received),
+        minMs = times.flatMap(_.lift(0)),
+        avgMs = times.flatMap(_.lift(2)),
+        maxMs = times.flatMap(_.lift(1)),
+        timeoutsInRow = countTimeoutsInRow(allLines)
       )
-      Some(statistics)
 
   //текст=число
   private def candidateLines(allLines: List[String]): List[(Int, List[Long])] =
-    val result = List.newBuilder[(Int, List[Long])]
-    var index = 0
-    for line <- allLines do
-      val values = TextTools.valuesAfterEquals(line)
-      if values.length >= 3 then result += ((index, values))
-      index += 1
-    result.result()
+    allLines.zipWithIndex
+      .map { case (line, index) => (index, TextTools.valuesAfterEquals(line)) }
+      .filter { case (_, values) => values.lengthCompare(3) >= 0 }
 
   //строчки с процентами
-  private def findPacketLineIndex(allLines: List[String], candidates: List[(Int, List[Long])]): Int =
-    var result = -1
-    for (index, values) <- candidates do
-      if result < 0 && isPacketLine(allLines, index) then result = index
-    if result < 0 && candidates.nonEmpty then result = candidates.head._1
-    result
+  private def findPacketLineIndex(allLines: List[String], candidates: List[(Int, List[Long])]): Option[Int] =
+    candidates
+      .collectFirst { case (index, _) if isPacketLine(allLines, index) => index }
+      .orElse(candidates.headOption.map { case (index, _) => index })
 
   private def isPacketLine(allLines: List[String], index: Int): Boolean =
-    if TextTools.firstPercent(allLines(index)).isDefined then true
-    else
-      val nextIndex = index + 1
-      nextIndex < allLines.length && TextTools.firstPercent(allLines(nextIndex)).isDefined
+    allLines.lift(index).flatMap(TextTools.firstPercent).isDefined ||
+      allLines.lift(index + 1).flatMap(TextTools.firstPercent).isDefined
 
   //первая строка задержек после статистики пакетов
   private def firstValuesAfter(candidates: List[(Int, List[Long])], packetIndex: Int): Option[List[Long]] =
-    var result: Option[List[Long]] = None
-    for (index, values) <- candidates do
-      if result.isEmpty && index > packetIndex then result = Some(values)
-    result
-
-  private def pingUnreachable: PingStatistics =
-    PingStatistics(
-      sent = 0,
-      received = 0,
-      lossPercent = 100.0,
-      minMs = None,
-      maxMs = None,
-      avgMs = None,
-      timeoutsInRow = 0,
-      recognized = true
-    )
-
-  private def parseFailure: Option[PingStatistics] = None
+    candidates.collectFirst { case (index, values) if index > packetIndex => values }
 
   //берём проценты
   private def findLossPercent(allLines: List[String], packetIndex: Int, sent: Int, received: Int): Double =
-    val candidates = List(allLines(packetIndex))
-    if packetIndex + 1 < allLines.length then candidates :+ allLines(packetIndex + 1)
-    var result: Option[Double] = None
-    for line <- candidates do
-      if result.isEmpty then result = TextTools.firstPercent(line)
-    result match
-      case Some(value) => value
-      case None =>
-        if sent > 0 then ((sent - received).toDouble / sent.toDouble) * 100.0
-        else 100.0
+    List(packetIndex, packetIndex + 1)
+      .flatMap(allLines.lift)
+      .flatMap(TextTools.firstPercent)
+      .headOption
+      .getOrElse(calculatedLoss(sent, received))
+
+  private def calculatedLoss(sent: Int, received: Int): Double =
+    if sent > 0 then ((sent - received).toDouble / sent.toDouble) * 100.0
+    else 100.0
 
   private def countTimeoutsInRow(allLines: List[String]): Int =
-    var current = 0
-    var best = 0
-    for line <- allLines do
-      if TextTools.containsAny(line, timeoutWords) then
-        current += 1
-        if current > best then best = current
-      else
-        current = 0
-    best
+    allLines
+      .foldLeft((0, 0)) { case ((current, best), line) =>
+        if TextTools.containsAny(line, timeoutWords) then
+          val next = current + 1
+          (next, math.max(best, next))
+        else (0, best)
+      }
+      ._2

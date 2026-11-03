@@ -29,14 +29,13 @@ class DnsCheck(runner: CommandRunner, logger: Logger):
       if first.result.startError.isDefined then
         return processFailed(name, startedAt, finishedAt, first.result)
 
-      val warnings = List.newBuilder[String]
-      if first.parsed.timedOut then warnings += s"Превышено время ожидания при разрешении $name"
-      repeated match
-        case Some(false) => warnings += s"Повторный запрос вернул другие адреса: $name"
-        case _           => ()
+      val warnings = List(
+        Option.when(first.parsed.timedOut)(s"Превышено время ожидания при разрешении $name"),
+        Option.when(repeated.contains(false))(s"Повторный запрос вернул другие адреса: $name")
+      ).flatten
 
-      val warningList = warnings.result()
-      val status = evaluateStatus(first.parsed, second, repeated, first.result.timedOut)
+      val warningList = warnings
+      val status = evaluateStatus(first.parsed, repeated, first.result.timedOut)
       if status != CheckStatus.Success then
         logger.warn(s"DNS-проверка: target=$name, результат=${status.label}")
       for line <- warningList do logger.warn(line)
@@ -65,7 +64,7 @@ class DnsCheck(runner: CommandRunner, logger: Logger):
   private def query(name: String): DnsQueryResult =
     val arguments = OsDetector.dnsArguments(name)
     val result = runner.run(toolName, arguments, timeoutMilliseconds)
-    logger.info(s"DNS-запрос: target=$name, код завершения=${result.exitCode}")
+    logger.info(s"DNS-запрос: target=$name, код завершения=${result.exitCodeText}")
     DnsQueryResult(result, NsLookupParser.parse(result.allOutput))
 
   private def joinOutput(first: DnsQueryResult, second: Option[DnsQueryResult]): String =
@@ -78,7 +77,6 @@ class DnsCheck(runner: CommandRunner, logger: Logger):
 
   private def evaluateStatus(
       first: LookupResult,
-      second: Option[DnsQueryResult],
       repeated: Option[Boolean],
       timedOut: Boolean
   ): CheckStatus =
@@ -101,7 +99,7 @@ class DnsCheck(runner: CommandRunner, logger: Logger):
   private def internalError(name: String, startedAt: Instant, error: Exception): DnsResult =
     logger.error(s"DNS-проверка $name завершилась внутренней ошибкой", error)
     emptyResult(name, startedAt, Instant.now(), CheckStatus.Failed,
-      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), -1, "", complete = false)
+      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), None, "", complete = false)
 
   private def emptyResult(
       name: String,
@@ -109,7 +107,7 @@ class DnsCheck(runner: CommandRunner, logger: Logger):
       finishedAt: Instant,
       status: CheckStatus,
       warnings: List[String],
-      exitCode: Int = -1,
+      exitCode: Option[Int] = None,
       rawOutput: String = "",
       complete: Boolean = false
   ): DnsResult =

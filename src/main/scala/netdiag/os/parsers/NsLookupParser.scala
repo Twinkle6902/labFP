@@ -15,18 +15,15 @@ object NsLookupParser:
 
   def parse(output: String): LookupResult =
     val allLines = TextTools.lines(output)
-    val allAddresses = TextTools.ipv4Addresses(output)
-    val server = allAddresses.headOption
-    val namePosition = findNameLine(allLines)
-    val addresses =
-      if namePosition < 0 then List.empty
-      else
-        val rest = allLines.drop(namePosition + 1).mkString(" ")
-        TextTools.ipAddresses(rest)
+    val server = TextTools.ipv4Addresses(output).headOption
+    val addresses = findNameLine(allLines)
+      .map(position => allLines.drop(position + 1).mkString(" "))
+      .map(TextTools.ipAddresses)
+      .getOrElse(List.empty)
 
     val timedOut = TextTools.containsAny(output, timeoutWords)
     val notFound = TextTools.containsAny(output, notFoundWords)
-    val resolved = !addresses.isEmpty && !notFound && !timedOut
+    val resolved = addresses.nonEmpty && !notFound && !timedOut
 
     LookupResult(
       resolved = resolved,
@@ -35,13 +32,9 @@ object NsLookupParser:
       timedOut = timedOut
     )
 
-  private def findNameLine(lines: List[String]): Int =
-    var position = -1
-    var index = 0
-    while position < 0 && index < lines.length do
-      if isNameLine(lines(index)) then position = index
-      index += 1
-    position
+  private def findNameLine(lines: List[String]): Option[Int] =
+
+    lines.zipWithIndex.collectFirst { case (line, index) if isNameLine(line) => index }
 
   private def isNameLine(line: String): Boolean =
     val colonPosition = line.indexOf(":")

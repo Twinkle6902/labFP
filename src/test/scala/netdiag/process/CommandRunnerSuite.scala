@@ -12,7 +12,7 @@ class CommandRunnerSuite extends munit.FunSuite:
     val runner = new SystemCommandRunner(logger)
     val result = runner.run("ping", List("-n", "1", "127.0.0.1"), 5000)
     assert(result.isSuccess, "ожидался успешный запуск")
-    assertEquals(result.exitCode, 0)
+    assertEquals(result.exitCode, Some(0))
     assert(result.stdout.nonEmpty, "ожидался непустой вывод")
   }
 
@@ -26,7 +26,7 @@ class CommandRunnerSuite extends munit.FunSuite:
   test("ненулевой код завершения не считается успехом") {
     val runner = new SystemCommandRunner(logger)
     val result = runner.run("ping", List("-n", "1", "999.1.1.1"), 5000)
-    assert(result.exitCode != 0, "ожидался ненулевой код завершения")
+    assert(!result.exitCode.contains(0), "ожидался ненулевой код завершения")
     assert(!result.isSuccess, "ненулевой код завершения — это не успех")
   }
 

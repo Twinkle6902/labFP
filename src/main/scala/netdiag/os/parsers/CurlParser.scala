@@ -28,7 +28,7 @@ object CurlParser:
   )
   private val dnsWords = List("could not resolve host", "name or service not known", "не удалось разрешить")
 
-  def parse(stdout: String, stderr: String, exitCode: Int): HttpInfo =
+  def parse(stdout: String, stderr: String, exitCode: Option[Int]): HttpInfo =
     val markerLine = findMarkerLine(stdout)
     val allErrors = stdout + "\n" + stderr
     val code = readInt(markerLine, "code")
@@ -38,20 +38,18 @@ object CurlParser:
     val url = readString(markerLine, "url").filter(value => value.nonEmpty)
     val sslVerify = readInt(markerLine, "ssl")
 
-    val timedOut = TextTools.containsAny(allErrors, timeoutWords) || exitCode == 28
+    val timedOut = TextTools.containsAny(allErrors, timeoutWords) || exitCode.contains(28)
     val connectionFailed =
-      TextTools.containsAny(allErrors, connectionWords) || exitCode == 7
-    val dnsFailed = TextTools.containsAny(allErrors, dnsWords) || exitCode == 6
+      TextTools.containsAny(allErrors, connectionWords) || exitCode.contains(7)
+    val dnsFailed = TextTools.containsAny(allErrors, dnsWords) || exitCode.contains(6)
     val tlsProblem =
       sslVerify.exists(value => value != 0) || TextTools.containsAny(stderr.toLowerCase, tlsErrorWords)
 
-    val elapsed = timeSeconds match
-      case Some(seconds) => (seconds * 1000.0).toLong
-      case None          => 0L
+    val elapsed = timeSeconds
+      .map(seconds => (seconds * 1000.0).toLong)
+      .getOrElse(0L)
 
-    val connected =
-      if code.isDefined then true
-      else connectSeconds.exists(value => value > 0.0)
+    val connected = code.isDefined || connectSeconds.exists(value => value > 0.0)
 
     HttpInfo(
       code = code,
@@ -66,35 +64,29 @@ object CurlParser:
     )
 
   private def findMarkerLine(stdout: String): Option[String] =
-    val result = List.newBuilder[String]
-    for line <- TextTools.lines(stdout) do
-      if line.contains(OsDetector.CurlMarker) then result += line
-    result.result().headOption
+    TextTools.lines(stdout).find(line => line.contains(OsDetector.CurlMarker))
 
   private def fieldValue(line: String, name: String): Option[String] =
     val markerPosition = line.indexOf(OsDetector.CurlMarker)
     if markerPosition < 0 then None
     else
       val rest = line.drop(markerPosition + OsDetector.CurlMarker.length)
-      val parts = rest.trim.split("\\s+").toList
-      val withPrefix = parts.filter(part => part.startsWith(name + "="))
-      if withPrefix.isEmpty then None
-      else Some(withPrefix.head.drop(name.length + 1))
+      rest.trim.split("\\s+").toList
+        .find(part => part.startsWith(name + "="))
+        .map(part => part.drop(name.length + 1))
 
   private def readString(line: Option[String], name: String): Option[String] =
-    line match
-      case Some(text) => fieldValue(text, name)
-      case None       => None
+    line.flatMap(text => fieldValue(text, name))
 
   private def readInt(line: Option[String], name: String): Option[Int] =
-    readString(line, name).map(value => value.trim.toIntOption.getOrElse(0))
+    readString(line, name).flatMap(value => value.trim.toIntOption)
 
   private def readDouble(line: Option[String], name: String): Option[Double] =
-    readString(line, name).map(value => value.trim.toDoubleOption.getOrElse(0.0))
+    readString(line, name).flatMap(value => value.trim.toDoubleOption)
 
   private def findErrorMessage(
       stderr: String,
-      exitCode: Int,
+      exitCode: Option[Int],
       timedOut: Boolean,
       connectionFailed: Boolean,
       dnsFailed: Boolean
@@ -103,7 +95,5 @@ object CurlParser:
     else if dnsFailed then Some("не удалось разрешить имя узла")
     else if connectionFailed then Some("не удалось установить соединение")
     else
-      val lines = TextTools.lines(stderr)
-      if lines.isEmpty then
-        if exitCode != 0 then Some(s"код завершения curl: $exitCode") else None
-      else Some(lines.head)
+      TextTools.lines(stderr).headOption
+        .orElse(exitCode.filter(code => code != 0).map(code => s"код завершения curl: $code"))

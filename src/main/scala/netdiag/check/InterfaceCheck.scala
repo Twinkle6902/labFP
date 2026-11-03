@@ -22,11 +22,11 @@ class InterfaceCheck(runner: CommandRunner, logger: Logger):
       val (program, arguments) = OsDetector.interfaceCommand
       val result = runner.run(program, arguments, timeoutMilliseconds)
       val finishedAt = Instant.now()
-      logger.info(s"Проверка интерфейсов завершена: код завершения=${result.exitCode}")
+      logger.info(s"Проверка интерфейсов завершена: код завершения=${result.exitCodeText}")
       if result.startError.isDefined then return processFailed(startedAt, finishedAt, result)
-      val parsed = IpConfigParser.parse(result.allOutput)
-      if !parsed.recognized then return formatNotRecognized(startedAt, finishedAt, result)
-      buildResult(profile, startedAt, finishedAt, result, parsed)
+      IpConfigParser.parse(result.allOutput) match
+        case Left(_)      => formatNotRecognized(startedAt, finishedAt, result)
+        case Right(parsed) => buildResult(profile, startedAt, finishedAt, result, parsed)
     catch
       case error: Exception =>
         internalError(startedAt, error)
@@ -38,18 +38,18 @@ class InterfaceCheck(runner: CommandRunner, logger: Logger):
       result: CommandResult,
       parsed: ParsedInterfaces
   ): InterfaceResult =
-    // Если профиль задаёт шлюз явно, маршрут по умолчанию считается заданным.
     val routePresent = parsed.defaultRoutePresent || profile.gatewayAddress.isDefined
     val gateway = profile.gatewayAddress match
       case Some(address) => Some(address)
       case None          => parsed.gateway
     val activeWithAddress = parsed.interfaces.filter(info => info.active && info.ipv4Addresses.nonEmpty)
 
-    val warnings = List.newBuilder[String]
-    if activeWithAddress.isEmpty then warnings += "Активный интерфейс с IP-адресом не найден"
-    if !routePresent then warnings += "Маршрут по умолчанию не найден"
-    if gateway.isEmpty then warnings += "Адрес шлюза не определён"
-    val warningList = warnings.result()
+    val warnings = List(
+      Option.when(activeWithAddress.isEmpty)("Активный интерфейс с IP-адресом не найден"),
+      Option.when(!routePresent)("Маршрут по умолчанию не найден"),
+      Option.when(gateway.isEmpty)("Адрес шлюза не определён")
+    ).flatten
+    val warningList = warnings
 
     val status = evaluateStatus(activeWithAddress, routePresent, gateway, result.timedOut)
 
@@ -85,7 +85,7 @@ class InterfaceCheck(runner: CommandRunner, logger: Logger):
       tool = toolName,
       startedAt = startedAt,
       finishedAt = Instant.now(),
-      exitCode = -1,
+      exitCode = None,
       status = CheckStatus.Unavailable,
       interfaces = List.empty,
       gateway = None,
@@ -134,7 +134,7 @@ class InterfaceCheck(runner: CommandRunner, logger: Logger):
       tool = toolName,
       startedAt = startedAt,
       finishedAt = Instant.now(),
-      exitCode = -1,
+      exitCode = None,
       status = CheckStatus.Failed,
       interfaces = List.empty,
       gateway = None,

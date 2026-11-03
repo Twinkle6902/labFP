@@ -39,7 +39,7 @@ sealed trait CheckResult:
   def tool: String
   def startedAt: Instant
   def finishedAt: Instant
-  def exitCode: Int
+  def exitCode: Option[Int]
   def status: CheckStatus
   def warnings: List[String]
   def complete: Boolean
@@ -65,7 +65,7 @@ case class InterfaceResult(
     tool: String,
     startedAt: Instant,
     finishedAt: Instant,
-    exitCode: Int,
+    exitCode: Option[Int],
     status: CheckStatus,
     interfaces: List[InterfaceInfo],
     gateway: Option[String],
@@ -101,7 +101,7 @@ case class PingResult(
     tool: String,
     startedAt: Instant,
     finishedAt: Instant,
-    exitCode: Int,
+    exitCode: Option[Int],
     status: CheckStatus,
     sent: Int,
     received: Int,
@@ -148,20 +148,23 @@ case class PingResult(
   private def assessment: List[String] =
     if status == CheckStatus.Success || status == CheckStatus.Unavailable || !answered then List.empty
     else
-      val reasons = List.newBuilder[String]
-      if lossPercent > 0.0 then reasons += f"обнаружены потери пакетов: $lossPercent%.0f %%"
-      if timeoutsInRow >= 2 then reasons += s"пропуски пакетов подряд: $timeoutsInRow"
-      if jitterMs.exists(value => value >= jitterWarningMilliseconds) then
-        val spread = (minMs, maxMs) match
-          case (Some(minimum), Some(maximum)) => s" (от $minimum до $maximum мс)"
-          case _                              => ""
-        reasons += s"резкие скачки задержки$spread"
-      if reasons.result().isEmpty then
-        reasons += s"средняя или максимальная задержка выше допустимой (${formatMs(avgMs)})"
+      val reasons = List(
+        Option.when(lossPercent > 0.0)(f"обнаружены потери пакетов: $lossPercent%.0f %%"),
+        Option.when(timeoutsInRow >= 2)(s"пропуски пакетов подряд: $timeoutsInRow"),
+        Option.when(jitterMs.exists(value => value >= jitterWarningMilliseconds)) {
+          val spread = (minMs, maxMs) match
+            case (Some(minimum), Some(maximum)) => s" (от $minimum до $maximum мс)"
+            case _                              => ""
+          s"резкие скачки задержки$spread"
+        }
+      ).flatten
+      val description = reasons match
+        case Nil => List(s"средняя или максимальная задержка выше допустимой (${formatMs(avgMs)})")
+        case _   => reasons
       List(
         "",
         s"Состояние: ${if unstable then "нестабильное соединение" else "задержка выше нормы"}",
-        s"Причина: ${reasons.result().mkString(", ")}."
+        s"Причина: ${description.mkString(", ")}."
       )
 
 case class DnsResult(
@@ -169,7 +172,7 @@ case class DnsResult(
     tool: String,
     startedAt: Instant,
     finishedAt: Instant,
-    exitCode: Int,
+    exitCode: Option[Int],
     status: CheckStatus,
     resolved: Boolean,
     addresses: List[String],
@@ -202,7 +205,7 @@ case class HttpResult(
     tool: String,
     startedAt: Instant,
     finishedAt: Instant,
-    exitCode: Int,
+    exitCode: Option[Int],
     status: CheckStatus,
     connected: Boolean,
     gotResponse: Boolean,
@@ -258,7 +261,7 @@ case class TraceResult(
     tool: String,
     startedAt: Instant,
     finishedAt: Instant,
-    exitCode: Int,
+    exitCode: Option[Int],
     status: CheckStatus,
     hops: List[TraceHop],
     reachedTarget: Boolean,
@@ -270,10 +273,7 @@ case class TraceResult(
   val checkType: CheckType = CheckType.Trace
 
   def silentHops: List[Int] =
-    val result = List.newBuilder[Int]
-    for hop <- hops do
-      if hop.address.isEmpty then result += hop.index
-    result.result()
+    hops.collect { case hop if hop.address.isEmpty => hop.index }
 
   def describe: List[String] =
     val rows = hops.map(hop => s"  ${hop.format}")

@@ -1,7 +1,6 @@
 package netdiag.check
 
 import netdiag.log.Logger
-import netdiag.os.OsDetector
 import netdiag.process.SystemCommandRunner
 
 /**
@@ -17,11 +16,11 @@ class RealCheckSuite extends munit.FunSuite:
 
   /** Профиль с короткими таймаутами, чтобы проверка не задерживалась. */
   private val realProfile = CheckFixtures.profile.copy(
-    gateway = "auto",
+    gateway = netdiag.config.Gateway.Auto,
     externalIpTargets = List("1.1.1.1", "8.8.8.8"),
     dnsNames = List("example.com", "ya.ru"),
     httpTargets = List("https://example.com"),
-    traceTarget = "example.com",
+    traceTarget = Some("example.com"),
     pingCount = 2,
     timeoutMilliseconds = 1500,
     maximumRouteHops = 8

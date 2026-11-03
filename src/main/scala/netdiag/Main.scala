@@ -4,7 +4,7 @@ import java.io.{BufferedReader, InputStreamReader}
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Path, Paths}
 import netdiag.cli.ConsoleApp
-import netdiag.config.{AppConfig, ConfigException, ConfigLoader, ConfigValidator, ValidationResult}
+import netdiag.config.{AppConfig, ConfigLoader, ConfigValidator, ValidationResult}
 import netdiag.log.Logger
 import netdiag.os.OsDetector
 import netdiag.process.SystemCommandRunner
@@ -18,10 +18,20 @@ object Main:
     val configPath = resolveConfigPath(arguments.toList)
     System.err.println(s"Конфигурационный файл: $configPath")
 
-    val (initialConfig, validation) = loadConfig(configPath)
+    ConfigLoader.load(configPath) match
+      case Left(error) =>
+        System.err.println("Ошибка конфигурации:")
+        for line <- error.describe do System.err.println(s"  $line")
+        System.exit(1)
+      case Right(initialConfig) =>
+        start(configPath, initialConfig)
+
+  private def start(configPath: Path, initialConfig: AppConfig): Unit =
+    val validation = ConfigValidator.validate(initialConfig)
     val logger = Logger.create(resolve(configPath, initialConfig.logFile))
     logger.info("Запуск приложения")
     logger.info(s"Обнаруженная система: ${OsDetector.platformDescription}")
+    reportValidation(validation)
     logConfig(initialConfig, validation, logger)
 
     var completedNormally = false
@@ -31,15 +41,15 @@ object Main:
 
     try
       val reader = consoleInputReader()
-      val app = new ConsoleApp(configPath, new SystemCommandRunner(logger), logger, reader, System.out)
-      app.run()
-      completedNormally = true
+      ConsoleApp.create(configPath, new SystemCommandRunner(logger), logger, reader, System.out) match
+        case Left(error) =>
+          for line <- error.describe do System.err.println(s"Ошибка: $line")
+          completedNormally = true
+          System.exit(1)
+        case Right(app) =>
+          app.run()
+          completedNormally = true
     catch
-      case error: ConfigException =>
-        logger.error("Приложение завершено из-за ошибки конфигурации", error)
-        System.err.println(s"Ошибка конфигурации: ${error.getMessage}")
-        completedNormally = true
-        System.exit(1)
       case error: Exception =>
         logger.error("Непредвиденная ошибка", error)
         System.err.println(s"Непредвиденная ошибка: ${error.getMessage}")
@@ -60,14 +70,11 @@ object Main:
       else console.charset()
     new BufferedReader(new InputStreamReader(System.in, charset))
 
-  private def loadConfig(configPath: Path): (AppConfig, ValidationResult) =
-    val config = ConfigLoader.load(configPath)
-    val validation = ConfigValidator.validate(config)
+  private def reportValidation(validation: ValidationResult): Unit =
     if !validation.isValid then
       System.err.println("В конфигурации найдены ошибки:")
       for line <- validation.describe do System.err.println(line)
       System.err.println("Приложение продолжит работу с этими настройками.")
-    (config, validation)
 
   private def logConfig(config: AppConfig, validation: ValidationResult, logger: Logger): Unit =
     logger.info(s"Конфигурация загружена: профилей=${config.profileNames.size}, " +

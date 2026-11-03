@@ -90,9 +90,14 @@ class ReportBuilderSuite extends munit.FunSuite:
     assert(text.contains("предупреждение запуска"), text)
   }
 
+  private def saveReport(directory: java.nio.file.Path, session: DiagnosticSession): java.nio.file.Path =
+    ReportBuilder.save(directory, session, logger) match
+      case Right(path)  => path
+      case Left(error)  => fail(s"не удалось сохранить отчёт: ${error.describe.mkString("; ")}")
+
   test("отчёт сохраняется в файл") {
     val directory = Files.createTempDirectory("netdiag-report")
-    val path = ReportBuilder.save(directory, sampleSession(), logger)
+    val path = saveReport(directory, sampleSession())
     assert(Files.exists(path), s"файл отчёта не создан: $path")
     val text = String(Files.readAllBytes(path), java.nio.charset.StandardCharsets.UTF_8)
     assert(text.contains("Итоговое заключение"), text.take(500))
@@ -102,7 +107,7 @@ class ReportBuilderSuite extends munit.FunSuite:
 
   test("имя файла отчёта содержит номер запуска") {
     val directory = Files.createTempDirectory("netdiag-report")
-    val path = ReportBuilder.save(directory, sampleSession().copy(id = 42), logger)
+    val path = saveReport(directory, sampleSession().copy(id = 42))
     assert(path.getFileName.toString.contains("42"), path.getFileName.toString)
     Files.deleteIfExists(path)
     Files.deleteIfExists(directory)

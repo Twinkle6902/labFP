@@ -29,12 +29,7 @@ case class DiagnosticChecks(tools: ToolReport, results: List[CheckResult]):
     results.collectFirst { case result: TraceResult => result }
 
   private def pings(kind: CheckType): List[PingResult] =
-    val result = List.newBuilder[PingResult]
-    for check <- results do
-      check match
-        case ping: PingResult if ping.checkType == kind => result += ping
-        case _                                          => ()
-    result.result()
+    results.collect { case ping: PingResult if ping.checkType == kind => ping }
 
 //выполнение проверки профиля
 class CheckRunner(runner: CommandRunner, logger: Logger):
@@ -68,7 +63,7 @@ class CheckRunner(runner: CommandRunner, logger: Logger):
         add(pingCheck.run(CheckType.GatewayPing, address, profile, tools))
       case None =>
         logger.warn("Адрес шлюза не определён, проверка шлюза пропущена")
-        add(gatewaySkipped(profile))
+        add(gatewaySkipped())
 
     for target <- profile.externalIpTargets do
       add(pingCheck.run(CheckType.ExternalPing, target, profile, tools))
@@ -79,16 +74,16 @@ class CheckRunner(runner: CommandRunner, logger: Logger):
     for url <- profile.httpTargets do
       add(httpCheck.run(url, profile.thresholds.warningHttpTimeMilliseconds, tools))
 
-    val traceTarget = profile.traceTarget.trim
-    if traceTarget.isEmpty then logger.warn("Узел для трассировки не задан, проверка пропущена")
-    else add(traceCheck.run(traceTarget, profile, tools))
+    profile.traceTarget match
+      case Some(target) => add(traceCheck.run(target, profile, tools))
+      case None         => logger.warn("Узел для трассировки не задан, проверка пропущена")
 
     val checkList = results.result()
     logger.info(s"Диагностика завершена: выполнено проверок=${checkList.size}")
     DiagnosticChecks(tools, checkList)
 
   //проверка шлюза, которую невозможно выполнить без адреса шлюза
-  private def gatewaySkipped(profile: Profile): PingResult =
+  private def gatewaySkipped(): PingResult =
     logger.warn("Проверка шлюза недоступна: адрес шлюза не определён")
     val now = java.time.Instant.now()
     PingResult(
@@ -97,7 +92,7 @@ class CheckRunner(runner: CommandRunner, logger: Logger):
       tool = "ping",
       startedAt = now,
       finishedAt = now,
-      exitCode = -1,
+      exitCode = None,
       status = CheckStatus.Unavailable,
       sent = 0,
       received = 0,

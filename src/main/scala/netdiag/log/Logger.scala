@@ -43,20 +43,17 @@ object LogSanitizer:
     else clean
 
   private def hideUrlCredentials(text: String): String =
-    val parts = text.split("://", -1)
+    val parts = text.split("://", -1).toList
     if parts.length < 2 then text
     else
-      val result = List.newBuilder[String]
-      result += parts(0)
-      for index <- 1 until parts.length do
-        val part = parts(index)
+      val hidden = parts.tail.map { part =>
         val atPosition = part.indexOf('@')
         val colonPosition = part.indexOf(':')
         if atPosition > 0 && colonPosition > 0 && colonPosition < atPosition then
-          result += "***" + part.substring(atPosition)
-        else
-          result += part
-      result.result().mkString("://")
+          "***" + part.substring(atPosition)
+        else part
+      }
+      (parts.head :: hidden).mkString("://")
 
 class Logger private (
     val file: Option[Path],

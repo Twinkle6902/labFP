@@ -1,15 +1,17 @@
 package netdiag.os.parsers
 
+import netdiag.error.ParseError
 import netdiag.model.InterfaceInfo
 
 case class ParsedInterfaces(
     interfaces: List[InterfaceInfo],
     gateway: Option[String],
-    defaultRoutePresent: Boolean,
-    recognized: Boolean
+    defaultRoutePresent: Boolean
 )
 
 object IpConfigParser:
+
+  private val toolName = "ipconfig"
 
   private val gatewayWords = List("основнойшлюз", "defaultgateway", "шлюз")
   private val addressWords = List("ipv4-адрес", "ipv4address", "ipv4")
@@ -19,6 +21,7 @@ object IpConfigParser:
   private val activeWords = List("включено", "enabled", "подключено", "connected")
   private val disabledWords = List("отключено", "disabled", "отключен", "disconnected")
   private val zeroAddresses = List("0.0.0.0", "::")
+  private val adapterNamePrefixes = List("неизвестный адаптер", "unknown adapter", "адаптер", "adapter")
   private val virtualWords = List(
     "vpn",
     "tun",
@@ -38,39 +41,32 @@ object IpConfigParser:
     "virtualbox"
   )
 
-  def parse(output: String): ParsedInterfaces =
-    val interfaces = splitIntoAdapters(TextTools.lines(output)).map(toInterfaceInfo)
-    val gateway = findGateway(interfaces)
-    ParsedInterfaces(interfaces, gateway, gateway.isDefined, interfaces.nonEmpty)
+  def parse(output: String): Either[ParseError, ParsedInterfaces] =
+    val lines = TextTools.lines(output)
+    if lines.isEmpty then Left(ParseError.EmptyOutput(toolName))
+    else
+      val interfaces = splitIntoAdapters(lines).map(toInterfaceInfo)
+      if interfaces.isEmpty then Left(ParseError.UnrecognizedFormat(toolName))
+      else
+        val gateway = findGateway(interfaces)
+        Right(ParsedInterfaces(interfaces, gateway, gateway.isDefined))
 
   // делит вывод на имя адаптера и список его полей
   private def splitIntoAdapters(lines: List[String]): List[(String, List[String])] =
-    val result = List.newBuilder[(String, List[String])]
-    var currentName: Option[String] = None
-    var currentLines = List.newBuilder[String]
+    val (currentName, currentLines, blocks) =
+      lines.foldLeft((Option.empty[String], List.empty[String], List.empty[(String, List[String])])) {
+        case ((name, collected, completed), line) =>
+          if isFieldLine(line) || isAddressList(line) then
+            (name, if name.isDefined then line :: collected else collected, completed)
+          else if line.endsWith(":") then
+            val closed = name.fold(completed)(previous => completed :+ ((previous, collected.reverse)))
+            (Some(trimAdapterName(line)), List.empty, closed)
+          else (name, collected, completed)
+      }
+    currentName
+      .map(name => blocks :+ ((name, currentLines.reverse)))
+      .getOrElse(blocks)
 
-    def closeBlock(): Unit =
-      if currentName.isDefined then
-        result += ((currentName.get, currentLines.result()))
-      currentName = None
-      currentLines = List.newBuilder[String]
-
-    for line <- lines do
-      if isFieldLine(line) then
-        // Первый блок ipconfig содержит общие сведения о системе, а не об адаптере.
-        if currentName.isDefined then currentLines += line
-      else if line.endsWith(":") then
-        closeBlock()
-        currentName = Some(trimAdapterName(line))
-      else if isAddressList(line) then
-        if currentName.isDefined then currentLines += line
-      else
-        ()
-
-    closeBlock()
-    result.result()
-
-  //описание. . . : Значение
   private def isFieldLine(line: String): Boolean =
     val colonPosition = line.indexOf(":")
     if colonPosition <= 0 then false
@@ -84,26 +80,15 @@ object IpConfigParser:
   private def trimAdapterName(line: String): String =
     val name = line.dropRight(1).trim
     val lower = name.toLowerCase
-    val prefixes = List("неизвестный адаптер", "unknown adapter", "адаптер", "adapter")
-    var result = name
-    var index = 0
-    var found = false
-    while !found && index < prefixes.length do
-      val prefix = prefixes(index)
-      if lower.startsWith(prefix) then
-        val rest = name.drop(prefix.length).trim
-        if rest.nonEmpty then
-          result = rest
-          found = true
-      index += 1
-    result
+    adapterNamePrefixes.iterator
+      .filter(prefix => lower.startsWith(prefix))
+      .map(prefix => name.drop(prefix.length).trim)
+      .find(rest => rest.nonEmpty)
+      .getOrElse(name)
 
   private def toInterfaceInfo(block: (String, List[String])): InterfaceInfo =
-    val name = block._1
-    val pairs = List.newBuilder[(String, String)]
-    for line <- block._2 do
-      pairs += splitField(line)
-    val fields = pairs.result()
+    val (name, blockLines) = block
+    val fields = blockLines.map(splitField)
 
     val addresses = collectValues(fields, addressWords)
     val dnsServers = collectValues(fields, dnsWords)
@@ -133,16 +118,12 @@ object IpConfigParser:
       (label, line.drop(colonPosition + 1).trim)
 
   private def matches(label: String, words: List[String]): Boolean =
-    var result = false
-    for word <- words do
-      if label.startsWith(word) then result = true
-    result
+    words.exists(word => label.startsWith(word))
 
   private def firstValue(fields: List[(String, String)], words: List[String]): Option[String] =
-    var result: Option[String] = None
-    for (label, value) <- fields do
-      if result.isEmpty && matches(label, words) && value.nonEmpty then result = Some(value)
-    result
+    fields.collectFirst {
+      case (label, value) if matches(label, words) && value.nonEmpty => value
+    }
 
   private def collectValues(fields: List[(String, String)], words: List[String]): List[String] =
     collectValuesFor(fields, words, addressesIn)
@@ -160,26 +141,23 @@ object IpConfigParser:
       words: List[String],
       extract: String => List[String]
   ): List[String] =
-    val result = List.newBuilder[String]
-    var collecting = false
-    for (label, value) <- fields do
-      if label.nonEmpty then
-        collecting = matches(label, words)
-        if collecting then
-          for address <- extract(value) do result += address
-      else if collecting then
-        for address <- extract(value) do result += address
-    result.result().distinct
+    val (_, values) = fields.foldLeft((false, List.empty[String])) {
+      case ((collecting, collected), (label, value)) =>
+        if label.nonEmpty then
+          val selected = matches(label, words)
+          (selected, if selected then collected ::: extract(value) else collected)
+        else if collecting then (collecting, collected ::: extract(value))
+        else (collecting, collected)
+    }
+    values.distinct
 
   //извлекает адреса
   private def addressesIn(value: String): List[String] =
-    val result = List.newBuilder[String]
-    for item <- value.split("\\s+").toList do
+    value.split("\\s+").toList.flatMap { item =>
       val address = item.takeWhile(character => character != '(')
-      if TextTools.isIpv4(address) then result += address
-    result.result()
+      Option.when(TextTools.isIpv4(address))(address)
+    }
 
-  
   private def gatewaysIn(value: String): List[String] =
     TextTools.ipAddresses(value)
 
@@ -188,17 +166,16 @@ object IpConfigParser:
 
   //активен или нет адаптер
   private def isActive(mediaState: Option[String], hasAddress: Boolean): Boolean =
-    mediaState match
-      case Some(state) =>
-        if TextTools.containsAny(state, disabledWords) then false
-        else if TextTools.containsAny(state, activeWords) then true
-        else hasAddress
-      case None => hasAddress
+    mediaState.fold(hasAddress) { state =>
+      if TextTools.containsAny(state, disabledWords) then false
+      else if TextTools.containsAny(state, activeWords) then true
+      else hasAddress
+    }
 
-  
   private def findGateway(interfaces: List[InterfaceInfo]): Option[String] =
     val candidates = interfaces.filter(info => info.active && info.gateway.isDefined)
-    candidates.find(isMainAdapter)
+    candidates
+      .find(isMainAdapter)
       .orElse(candidates.headOption)
       .flatMap(info => info.gateway)
 
@@ -216,7 +193,9 @@ object IpConfigParser:
   private def isPrivateIpv4(address: String): Boolean =
     if !TextTools.isIpv4(address) then false
     else
-      val octets = address.split("\\.").map(part => part.toInt)
-      octets(0) == 10
-      || (octets(0) == 172 && octets(1) >= 16 && octets(1) <= 31)
-      || (octets(0) == 192 && octets(1) == 168)
+      address.split("\\.").toList.flatMap(part => part.toIntOption) match
+        case first :: second :: _ =>
+          first == 10
+          || (first == 172 && second >= 16 && second <= 31)
+          || (first == 192 && second == 168)
+        case _ => false

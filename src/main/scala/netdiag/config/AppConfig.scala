@@ -1,6 +1,5 @@
 package netdiag.config
 
-//модель конфигурации
 case class Thresholds(
     warningLatencyMilliseconds: Int,
     criticalLatencyMilliseconds: Int,
@@ -9,31 +8,38 @@ case class Thresholds(
     warningHttpTimeMilliseconds: Int
 )
 
+// шлюз задавался в профиле как строка "auto" теперь как ADT
+enum Gateway:
+  case Auto
+  case Address(value: String)
+
 case class Profile(
     name: String,
     description: String,
-    gateway: String,
+    gateway: Gateway,
     externalIpTargets: List[String],
     dnsNames: List[String],
     httpTargets: List[String],
-    traceTarget: String,
+    traceTarget: Option[String],
     pingCount: Int,
     timeoutMilliseconds: Int,
     maximumRouteHops: Int,
     thresholds: Thresholds
 ):
 
-  def gatewayIsAuto: Boolean = gateway.trim.toLowerCase == "auto"
-
   def gatewayAddress: Option[String] =
-    if gatewayIsAuto then None else Some(gateway.trim)
+    gateway match
+      case Gateway.Auto           => None
+      case Gateway.Address(value) => Some(value)
 
   def describe: List[String] =
-    val gatewayText = if gatewayIsAuto then "auto (определяется автоматически)" else gateway
+    val gatewayText = gateway match
+      case Gateway.Auto           => "auto (определяется автоматически)"
+      case Gateway.Address(value) => value
     val external = if externalIpTargets.isEmpty then "не заданы" else externalIpTargets.mkString(", ")
     val dns = if dnsNames.isEmpty then "не заданы" else dnsNames.mkString(", ")
     val http = if httpTargets.isEmpty then "не заданы" else httpTargets.mkString(", ")
-    val trace = if traceTarget.trim.isEmpty then "не задан" else traceTarget
+    val trace = traceTarget.getOrElse("не задан")
     List(
       s"Профиль: $name",
       s"  Описание: $description",

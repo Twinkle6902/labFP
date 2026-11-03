@@ -16,6 +16,7 @@ class RealOutputSuite extends munit.FunSuite:
   test("ipconfig: интерфейсы, адреса и шлюз".ignore) {
     val (program, arguments) = OsDetector.interfaceCommand
     val parsed = IpConfigParser.parse(runner.run(program, arguments, 30000).stdout)
+      .getOrElse(fail("вывод ipconfig должен распознаваться"))
     println(s"адаптеров: ${parsed.interfaces.size}, шлюз: ${parsed.gateway}")
     for info <- parsed.interfaces do
       println(s"  ${info.name}: активен=${info.active} адреса=${info.ipv4Addresses} шлюз=${info.gateway}")
@@ -25,13 +26,13 @@ class RealOutputSuite extends munit.FunSuite:
   test("ping: успешный ответ".ignore) {
     val result = runner.run("ping", OsDetector.pingArguments("1.1.1.1", 4, 2000), 20000)
     println(PingParser.parse(result.stdout))
-    assert(PingParser.parse(result.stdout).isDefined, "вывод ping должен распознаваться")
+    assert(PingParser.parse(result.stdout).isRight, "вывод ping должен распознаваться")
   }
 
   test("ping: потери пакетов".ignore) {
     val result = runner.run("ping", OsDetector.pingArguments("10.255.255.255", 4, 2000), 20000)
     println(PingParser.parse(result.allOutput))
-    assert(PingParser.parse(result.allOutput).isDefined, "вывод ping должен распознаваться")
+    assert(PingParser.parse(result.allOutput).isRight, "вывод ping должен распознаваться")
   }
 
   test("nslookup: разрешение имени".ignore) {
@@ -49,13 +50,13 @@ class RealOutputSuite extends munit.FunSuite:
   test("tracert: маршрут до узла".ignore) {
     val result = runner.run("tracert", OsDetector.traceArguments("example.com", 15), 60000)
     println(TracertParser.parse(result.allOutput))
-    assert(TracertParser.parse(result.allOutput).isDefined, "вывод tracert должен распознаваться")
+    assert(TracertParser.parse(result.allOutput).isRight, "вывод tracert должен распознаваться")
   }
 
   test("curl: успешный запрос".ignore) {
     val result = runner.run("curl", OsDetector.httpArguments("https://example.com", 20), 30000)
     println(CurlParser.parse(result.stdout, result.stderr, result.exitCode))
-    assertEquals(result.exitCode, 0, "запрос должен выполниться")
+    assertEquals(result.exitCode, Some(0), "запрос должен выполниться")
   }
 
   test("curl: ошибка сертификата".ignore) {

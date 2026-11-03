@@ -1,5 +1,7 @@
 package netdiag.cli
 
+import netdiag.error.CommandError
+
 enum Command:
   case Profiles
 
@@ -31,11 +33,6 @@ enum Command:
 
   case Exit
 
-  case Empty
-
-  case Error(message: String)
-
-  //имя команды для журнала
   def label: String = this match
     case Profiles           => "profiles"
     case Diagnose(_)        => "diagnose"
@@ -52,36 +49,34 @@ enum Command:
     case NewProfile         => "newprofile"
     case Help               => "help"
     case Exit               => "exit"
-    case Empty              => "empty"
-    case Error(message)     => s"ошибка ($message)"
 
 object CommandInterpreter:
 
-  def parse(line: String): Command =
+  def parse(line: String): Either[CommandError, Option[Command]] =
     val text = line.trim
-    if text.isEmpty then Command.Empty
+    if text.isEmpty then Right(None)
     else
       val parts = text.split("\\s+").toList
       val name = parts.head.toLowerCase
       val arguments = parts.tail
 
       name match
-        case "profiles" | "profile"      => Command.Profiles
-        case "diagnose" | "diag"         => Command.Diagnose(argumentOption(arguments))
-        case "use" | "select"            => withArgument(name, arguments, text => Command.SelectProfile(text))
-        case "ping"                      => withArgument(name, arguments, text => Command.Ping(text))
-        case "dns"                       => withArgument(name, arguments, text => Command.Dns(text))
-        case "http" | "https"            => withArgument(name, arguments, text => Command.Http(text))
-        case "trace" | "tracert"         => withArgument(name, arguments, text => Command.Trace(text))
-        case "results"                   => Command.Results
-        case "history"                   => Command.History
-        case "compare"                   => parseCompare(arguments)
-        case "report"                    => Command.Report
-        case "reload"                    => Command.Reload
-        case "newprofile" | "new-profile" => Command.NewProfile
-        case "help" | "?"                => Command.Help
-        case "exit" | "quit" | "q"       => Command.Exit
-        case _                            => Command.Error(s"неизвестная команда: ${parts.head}")
+        case "profiles" | "profile"       => Right(Some(Command.Profiles))
+        case "diagnose" | "diag"          => Right(Some(Command.Diagnose(argumentOption(arguments))))
+        case "use" | "select"             => withArgument(name, arguments, text => Command.SelectProfile(text))
+        case "ping"                       => withArgument(name, arguments, text => Command.Ping(text))
+        case "dns"                        => withArgument(name, arguments, text => Command.Dns(text))
+        case "http" | "https"             => withArgument(name, arguments, text => Command.Http(text))
+        case "trace" | "tracert"          => withArgument(name, arguments, text => Command.Trace(text))
+        case "results"                    => Right(Some(Command.Results))
+        case "history"                    => Right(Some(Command.History))
+        case "compare"                    => parseCompare(arguments)
+        case "report"                     => Right(Some(Command.Report))
+        case "reload"                     => Right(Some(Command.Reload))
+        case "newprofile" | "new-profile" => Right(Some(Command.NewProfile))
+        case "help" | "?"                 => Right(Some(Command.Help))
+        case "exit" | "quit" | "q"        => Right(Some(Command.Exit))
+        case _                            => Left(CommandError.UnknownCommand(parts.head))
 
   val helpLines: List[String] = List(
     "Команды приложения:",
@@ -105,14 +100,22 @@ object CommandInterpreter:
   private def argumentOption(arguments: List[String]): Option[String] =
     if arguments.isEmpty then None else Some(arguments.head)
 
-  private def withArgument(name: String, arguments: List[String], make: String => Command): Command =
-    if arguments.isEmpty then Command.Error(s"команде $name не хватает параметра")
-    else make(arguments.head)
+  private def withArgument(
+      name: String,
+      arguments: List[String],
+      make: String => Command
+  ): Either[CommandError, Option[Command]] =
+    arguments match
+      case value :: _ => Right(Some(make(value)))
+      case Nil        => Left(CommandError.MissingArgument(name))
 
-  private def parseCompare(arguments: List[String]): Command =
-    if arguments.size < 2 then Command.Error("команде compare нужны два номера запуска, например: compare 12 15")
-    else
-      val first = arguments(0).toIntOption
-      val second = arguments(1).toIntOption
-      if first.isEmpty || second.isEmpty then Command.Error("номера запусков должны быть числами")
-      else Command.Compare(first.get, second.get)
+  private def parseCompare(arguments: List[String]): Either[CommandError, Option[Command]] =
+    arguments match
+      case first :: second :: _ =>
+        first.toIntOption match
+          case None => Left(CommandError.NotANumber(first))
+          case Some(left) =>
+            second.toIntOption match
+              case None       => Left(CommandError.NotANumber(second))
+              case Some(right) => Right(Some(Command.Compare(left, right)))
+      case _ => Left(CommandError.CompareNeedsTwoNumbers)

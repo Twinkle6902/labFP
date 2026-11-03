@@ -3,103 +3,99 @@ package netdiag.report
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import java.time.Instant
+import netdiag.error.HistoryError
 import netdiag.log.Logger
 import netdiag.model.*
-import scala.collection.mutable.ArrayBuffer
 import ujson.{Arr, Bool, Num, Obj, Str, Value}
-
-class HistoryException(message: String) extends RuntimeException(message)
 
 //история запусков диагностики
 class HistoryStore(file: Path, logger: Logger):
 
-  def load(): List[DiagnosticSession] =
+  def load(): Either[HistoryError, List[DiagnosticSession]] =
     if !Files.exists(file) then
       logger.info(s"Файл истории ещё не создан: $file")
-      List.empty
+      Right(List.empty)
     else
-      val sessions = HistoryStore.fromJson(readFile())
-      logger.info(s"Прочитано запусков из истории: ${sessions.size}")
-      sessions
+      readFile().flatMap(text => HistoryStore.fromJson(text)).map { sessions =>
+        logger.info(s"Прочитано запусков из истории: ${sessions.size}")
+        sessions
+      }
 
-  def nextId(): Int =
-    val numbers = load().map(session => session.id)
-    if numbers.isEmpty then 1 else numbers.max + 1
+  def nextId(): Either[HistoryError, Int] =
+    load().map { sessions =>
+      val numbers = sessions.map(session => session.id)
+      if numbers.isEmpty then 1 else numbers.max + 1
+    }
 
-  def append(session: DiagnosticSession): Unit =
-    val kept = keepLast(load() :+ session)
-    writeFile(kept)
-    logger.info(s"Запуск №${session.id} сохранён в историю: $file")
+  def append(session: DiagnosticSession): Either[HistoryError, Unit] =
+    for
+      existing <- load()
+      kept = HistoryStore.keepLast(existing :+ session)
+      _ <- writeFile(kept)
+    yield
+      logger.info(s"Запуск №${session.id} сохранён в историю: $file")
 
-  def find(id: Int): Option[DiagnosticSession] =
-    val result = List.newBuilder[DiagnosticSession]
-    for session <- load() do
-      if session.id == id then result += session
-    result.result().headOption
+  def find(id: Int): Either[HistoryError, Option[DiagnosticSession]] =
+    load().map(sessions => sessions.find(session => session.id == id))
 
-  def last(count: Int): List[DiagnosticSession] =
-    val sessions = load()
-    if sessions.size <= count then sessions
-    else sessions.drop(sessions.size - count)
+  def last(count: Int): Either[HistoryError, List[DiagnosticSession]] =
+    load().map { sessions =>
+      if sessions.size <= count then sessions
+      else sessions.drop(sessions.size - count)
+    }
 
-  def ids: List[Int] = load().map(session => session.id)
+  def ids(): Either[HistoryError, List[Int]] =
+    load().map(sessions => sessions.map(session => session.id))
 
-  private def keepLast(sessions: List[DiagnosticSession]): List[DiagnosticSession] =
-    if sessions.size <= HistoryStore.maxSessions then sessions
-    else sessions.drop(sessions.size - HistoryStore.maxSessions)
+  private def readFile(): Either[HistoryError, String] =
+    try Right(String(Files.readAllBytes(file), StandardCharsets.UTF_8))
+    catch case _: Exception => Left(HistoryError.ReadFailed(file))
 
-  private def readFile(): String =
-    try String(Files.readAllBytes(file), StandardCharsets.UTF_8)
-    catch case _: Exception => throw HistoryException(s"не удалось прочитать историю: $file")
-
-  private def writeFile(sessions: List[DiagnosticSession]): Unit =
+  private def writeFile(sessions: List[DiagnosticSession]): Either[HistoryError, Unit] =
     try
       val parent = file.getParent
       if parent != null then Files.createDirectories(parent)
       val text = HistoryStore.toJson(sessions).render(indent = 2)
       Files.write(file, text.getBytes(StandardCharsets.UTF_8))
+      Right(())
     catch
-      case _: Exception =>
-        throw HistoryException(s"не удалось сохранить историю: $file")
+      case _: Exception => Left(HistoryError.WriteFailed(file))
 
 //преобразование запусков в json
 object HistoryStore:
 
   val maxSessions = 50
-
   private val version = 1
 
+  def keepLast(sessions: List[DiagnosticSession]): List[DiagnosticSession] =
+    if sessions.size <= maxSessions then sessions
+    else sessions.drop(sessions.size - maxSessions)
+
   def toJson(sessions: List[DiagnosticSession]): Obj =
-    val items = ArrayBuffer[Value]()
-    for session <- sessions do items += sessionToJson(session)
+    val items = sessions.map(sessionToJson)
     Obj.from(List(
       ("version", Num(version)),
-      ("sessions", Arr(items))
+      ("sessions", Arr.from(items))
     ))
 
-  def fromJson(text: String): List[DiagnosticSession] =
+  def fromJson(text: String): Either[HistoryError, List[DiagnosticSession]] =
     val root =
       try
         val value = ujson.read(text)
-        if value.isInstanceOf[Obj] then value.asInstanceOf[Obj]
-        else Obj()
-      catch case _: Exception => throw HistoryException("история повреждена: некорректный JSON")
+        if value.isInstanceOf[Obj] then Right(value.asInstanceOf[Obj])
+        else Right(Obj())
+      catch case _: Exception => Left(HistoryError.Corrupted)
 
-    val sessions = List.newBuilder[DiagnosticSession]
-    root.value.get("sessions") match
-      case Some(item) if item.isInstanceOf[Arr] =>
-        for element <- item.asInstanceOf[Arr].value.toList do
-          readSession(element) match
-            case Some(session) => sessions += session
-            case None           => ()
-      case _ => ()
-    sessions.result()
+    root.map { obj =>
+      obj.value.get("sessions") match
+        case Some(item) if item.isInstanceOf[Arr] =>
+          item.asInstanceOf[Arr].value.toList.flatMap(readSession)
+        case _ => List.empty
+    }
 
 
   private def sessionToJson(session: DiagnosticSession): Obj =
-    val checks = ArrayBuffer[Value]()
-    for check <- session.checks do checks += checkToJson(check)
-
+    val checks = session.checks.map(checkToJson)
     Obj.from(List(
       ("id", Num(session.id)),
       ("startedAt", Str(session.startedAt.toString)),
@@ -108,38 +104,31 @@ object HistoryStore:
       ("os", Str(session.os)),
       ("conclusion", conclusionToJson(session.conclusion)),
       ("warnings", stringArray(session.warnings)),
-      ("checks", Arr(checks))
+      ("checks", Arr.from(checks))
     ))
 
   private def readSession(value: Value): Option[DiagnosticSession] =
-    val objectValue = asObj(value) match
-      case Some(item) => item
-      case None        => return None
-
-    val checks = List.newBuilder[CheckResult]
-    objectValue.value.get("checks") match
-      case Some(item) if item.isInstanceOf[Arr] =>
-        for element <- item.asInstanceOf[Arr].value.toList do
-          readCheck(element) match
-            case Some(check) => checks += check
-            case None        => ()
-      case _ => ()
-
-    for
-      id <- readInt(objectValue, "id")
-      startedAt <- readInstant(objectValue, "startedAt")
-      finishedAt <- readInstant(objectValue, "finishedAt")
-    yield
-      DiagnosticSession(
-        id = id,
-        startedAt = startedAt,
-        finishedAt = finishedAt,
-        profileName = readString(objectValue, "profileName"),
-        os = readString(objectValue, "os"),
-        checks = checks.result(),
-        conclusion = readConclusion(objectValue),
-        warnings = readStringList(objectValue, "warnings")
-      )
+    asObj(value).flatMap { objectValue =>
+      val checks = objectValue.value.get("checks") match
+        case Some(item) if item.isInstanceOf[Arr] =>
+          item.asInstanceOf[Arr].value.toList.flatMap(readCheck)
+        case _ => List.empty
+      for
+        id <- readInt(objectValue, "id")
+        startedAt <- readInstant(objectValue, "startedAt")
+        finishedAt <- readInstant(objectValue, "finishedAt")
+      yield
+        DiagnosticSession(
+          id = id,
+          startedAt = startedAt,
+          finishedAt = finishedAt,
+          profileName = readString(objectValue, "profileName"),
+          os = readString(objectValue, "os"),
+          checks = checks,
+          conclusion = readConclusion(objectValue),
+          warnings = readStringList(objectValue, "warnings")
+        )
+    }
 
   private def conclusionToJson(conclusion: Conclusion): Obj =
     Obj.from(List(
@@ -150,9 +139,7 @@ object HistoryStore:
     ))
 
   private def readConclusion(value: Obj): Conclusion =
-    val conclusionValue = value.value.get("conclusion") match
-      case Some(item) => asObj(item).getOrElse(Obj())
-      case None        => Obj()
+    val conclusionValue = value.value.get("conclusion").flatMap(asObj).getOrElse(Obj())
     val kind = ConclusionKind.values.find(item => item.label == readString(conclusionValue, "kind"))
     Conclusion(
       kind = kind.getOrElse(ConclusionKind.Unknown),
@@ -167,7 +154,7 @@ object HistoryStore:
       ("tool", Str(check.tool)),
       ("startedAt", Str(check.startedAt.toString)),
       ("finishedAt", Str(check.finishedAt.toString)),
-      ("exitCode", Num(check.exitCode)),
+      ("exitCode", optionalInt(check.exitCode)),
       ("status", Str(check.status.label)),
       ("warnings", stringArray(check.warnings)),
       ("complete", Bool(check.complete)),
@@ -184,25 +171,23 @@ object HistoryStore:
     Obj.from(("type", Str(check.checkType.label)) :: common ::: specific)
 
   private def readCheck(value: Value): Option[CheckResult] =
-    asObj(value) match
-      case None => None
-      case Some(objectValue) =>
-        val checkType = readString(objectValue, "type")
-        try
-          checkType match
-            case "interface" => Some(readInterface(objectValue))
-            case "gateway"   => Some(readPing(objectValue, CheckType.GatewayPing))
-            case "external"  => Some(readPing(objectValue, CheckType.ExternalPing))
-            case "dns"       => Some(readDns(objectValue))
-            case "http"      => Some(readHttp(objectValue))
-            case "trace"     => Some(readTrace(objectValue))
-            case _           => None
-        catch case _: Exception => None
+    asObj(value).flatMap { objectValue =>
+      val checkType = readString(objectValue, "type")
+      try
+        checkType match
+          case "interface" => Some(readInterface(objectValue))
+          case "gateway"   => Some(readPing(objectValue, CheckType.GatewayPing))
+          case "external"  => Some(readPing(objectValue, CheckType.ExternalPing))
+          case "dns"       => Some(readDns(objectValue))
+          case "http"      => Some(readHttp(objectValue))
+          case "trace"     => Some(readTrace(objectValue))
+          case _           => None
+      catch case _: Exception => None
+    }
 
   private def interfaceJson(result: InterfaceResult): List[(String, Value)] =
-    val items = ArrayBuffer[Value]()
-    for info <- result.interfaces do
-      items += Obj.from(List(
+    val items = result.interfaces.map { info =>
+      Obj.from(List(
         ("name", Str(info.name)),
         ("description", Str(info.description)),
         ("active", Bool(info.active)),
@@ -210,37 +195,35 @@ object HistoryStore:
         ("gateway", optionalString(info.gateway)),
         ("dnsServers", stringArray(info.dnsServers))
       ))
+    }
     List(
-      ("interfaces", Arr(items)),
+      ("interfaces", Arr.from(items)),
       ("gateway", optionalString(result.gateway)),
       ("defaultRoutePresent", Bool(result.defaultRoutePresent))
     )
 
   private def readInterface(value: Obj): InterfaceResult =
-    val items = List.newBuilder[InterfaceInfo]
-    value.value.get("interfaces") match
+    val items = value.value.get("interfaces") match
       case Some(item) if item.isInstanceOf[Arr] =>
-        for element <- item.asInstanceOf[Arr].value.toList do
-          asObj(element) match
-            case Some(infoValue) =>
-              items += InterfaceInfo(
-                name = readString(infoValue, "name"),
-                description = readString(infoValue, "description"),
-                active = readBool(infoValue, "active"),
-                ipv4Addresses = readStringList(infoValue, "ipv4Addresses"),
-                gateway = readOptionalString(infoValue, "gateway"),
-                dnsServers = readStringList(infoValue, "dnsServers")
-              )
-            case None => ()
-      case _ => ()
+        item.asInstanceOf[Arr].value.toList.flatMap(asObj).map { infoValue =>
+          InterfaceInfo(
+            name = readString(infoValue, "name"),
+            description = readString(infoValue, "description"),
+            active = readBool(infoValue, "active"),
+            ipv4Addresses = readStringList(infoValue, "ipv4Addresses"),
+            gateway = readOptionalString(infoValue, "gateway"),
+            dnsServers = readStringList(infoValue, "dnsServers")
+          )
+        }
+      case _ => List.empty
 
     InterfaceResult(
       tool = readString(value, "tool"),
       startedAt = readInstant(value, "startedAt").getOrElse(Instant.now()),
       finishedAt = readInstant(value, "finishedAt").getOrElse(Instant.now()),
-      exitCode = readInt(value, "exitCode").getOrElse(-1),
+      exitCode = readOptionalInt(value, "exitCode"),
       status = readStatus(value, "status"),
-      interfaces = items.result(),
+      interfaces = items,
       gateway = readOptionalString(value, "gateway"),
       defaultRoutePresent = readBool(value, "defaultRoutePresent"),
       warnings = readStringList(value, "warnings"),
@@ -269,7 +252,7 @@ object HistoryStore:
       tool = readString(value, "tool"),
       startedAt = readInstant(value, "startedAt").getOrElse(Instant.now()),
       finishedAt = readInstant(value, "finishedAt").getOrElse(Instant.now()),
-      exitCode = readInt(value, "exitCode").getOrElse(-1),
+      exitCode = readOptionalInt(value, "exitCode"),
       status = readStatus(value, "status"),
       sent = readInt(value, "sent").getOrElse(0),
       received = readInt(value, "received").getOrElse(0),
@@ -300,7 +283,7 @@ object HistoryStore:
       tool = readString(value, "tool"),
       startedAt = readInstant(value, "startedAt").getOrElse(Instant.now()),
       finishedAt = readInstant(value, "finishedAt").getOrElse(Instant.now()),
-      exitCode = readInt(value, "exitCode").getOrElse(-1),
+      exitCode = readOptionalInt(value, "exitCode"),
       status = readStatus(value, "status"),
       resolved = readBool(value, "resolved"),
       addresses = readStringList(value, "addresses"),
@@ -332,7 +315,7 @@ object HistoryStore:
       tool = readString(value, "tool"),
       startedAt = readInstant(value, "startedAt").getOrElse(Instant.now()),
       finishedAt = readInstant(value, "finishedAt").getOrElse(Instant.now()),
-      exitCode = readInt(value, "exitCode").getOrElse(-1),
+      exitCode = readOptionalInt(value, "exitCode"),
       status = readStatus(value, "status"),
       connected = readBool(value, "connected"),
       gotResponse = readBool(value, "gotResponse"),
@@ -349,59 +332,50 @@ object HistoryStore:
     )
 
   private def traceJson(result: TraceResult): List[(String, Value)] =
-    val items = ArrayBuffer[Value]()
-    for hop <- result.hops do
-      items += Obj.from(List(
+    val items = result.hops.map { hop =>
+      Obj.from(List(
         ("index", Num(hop.index)),
         ("address", optionalString(hop.address)),
         ("timesMs", longArray(hop.timesMs))
       ))
+    }
     List(
       ("target", Str(result.target)),
-      ("hops", Arr(items)),
+      ("hops", Arr.from(items)),
       ("reachedTarget", Bool(result.reachedTarget))
     )
 
   private def readTrace(value: Obj): TraceResult =
-    val hops = List.newBuilder[TraceHop]
-    value.value.get("hops") match
+    val hops = value.value.get("hops") match
       case Some(item) if item.isInstanceOf[Arr] =>
-        for element <- item.asInstanceOf[Arr].value.toList do
-          asObj(element) match
-            case Some(hopValue) =>
-              hops += TraceHop(
-                index = readInt(hopValue, "index").getOrElse(0),
-                address = readOptionalString(hopValue, "address"),
-                timesMs = readLongList(hopValue, "timesMs")
-              )
-            case None => ()
-      case _ => ()
+        item.asInstanceOf[Arr].value.toList.flatMap(asObj).map { hopValue =>
+          TraceHop(
+            index = readInt(hopValue, "index").getOrElse(0),
+            address = readOptionalString(hopValue, "address"),
+            timesMs = readLongList(hopValue, "timesMs")
+          )
+        }
+      case _ => List.empty
 
     TraceResult(
       target = readString(value, "target"),
       tool = readString(value, "tool"),
       startedAt = readInstant(value, "startedAt").getOrElse(Instant.now()),
       finishedAt = readInstant(value, "finishedAt").getOrElse(Instant.now()),
-      exitCode = readInt(value, "exitCode").getOrElse(-1),
+      exitCode = readOptionalInt(value, "exitCode"),
       status = readStatus(value, "status"),
-      hops = hops.result(),
+      hops = hops,
       reachedTarget = readBool(value, "reachedTarget"),
       warnings = readStringList(value, "warnings"),
       complete = readBool(value, "complete"),
       rawOutput = readString(value, "rawOutput")
     )
 
-  //простые значения
-
   private def stringArray(values: List[String]): Value =
-    val items = ArrayBuffer[Value]()
-    for value <- values do items += Str(value)
-    Arr(items)
+    Arr.from(values.map(value => Str(value)))
 
   private def longArray(values: List[Long]): Value =
-    val items = ArrayBuffer[Value]()
-    for value <- values do items += Num(value.toDouble)
-    Arr(items)
+    Arr.from(values.map(value => Num(value.toDouble)))
 
   private def optionalString(value: Option[String]): Value =
     value match
@@ -424,45 +398,47 @@ object HistoryStore:
       case None       => ujson.Null
 
   private def asObj(value: Value): Option[Obj] =
-    if value.isInstanceOf[Obj] then Some(value.asInstanceOf[Obj]) else None
+    value match
+      case obj: Obj => Some(obj)
+      case _        => None
 
   private def readString(value: Obj, field: String): String =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Str] => item.str
-      case _                                     => ""
+      case Some(item: Str) => item.str
+      case _               => ""
 
   private def readOptionalString(value: Obj, field: String): Option[String] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Str] => Some(item.str)
-      case _                                     => None
+      case Some(item: Str) => Some(item.str)
+      case _               => None
 
   private def readInt(value: Obj, field: String): Option[Int] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Num] => Some(item.num.toInt)
-      case _                                    => None
+      case Some(item: Num) => Some(item.num.toInt)
+      case _               => None
 
   private def readOptionalInt(value: Obj, field: String): Option[Int] =
     readInt(value, field)
 
   private def readDouble(value: Obj, field: String): Option[Double] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Num] => Some(item.num)
-      case _                                    => None
+      case Some(item: Num) => Some(item.num)
+      case _               => None
 
   private def readOptionalNumber(value: Obj, field: String): Option[Long] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Num] => Some(item.num.toLong)
-      case _                                    => None
+      case Some(item: Num) => Some(item.num.toLong)
+      case _               => None
 
   private def readBool(value: Obj, field: String): Boolean =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Bool] => item.bool
-      case _                                      => false
+      case Some(item: Bool) => item.bool
+      case _                => false
 
   private def readOptionalBool(value: Obj, field: String): Option[Boolean] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Bool] => Some(item.bool)
-      case _                                      => None
+      case Some(item: Bool) => Some(item.bool)
+      case _                => None
 
   private def readStatus(value: Obj, field: String): CheckStatus =
     val text = readString(value, field)
@@ -470,25 +446,17 @@ object HistoryStore:
 
   private def readInstant(value: Obj, field: String): Option[Instant] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Str] =>
+      case Some(item: Str) =>
         try Some(Instant.parse(item.str))
         catch case _: Exception => None
       case _ => None
 
   private def readStringList(value: Obj, field: String): List[String] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Arr] =>
-        val result = List.newBuilder[String]
-        for element <- item.asInstanceOf[Arr].value.toList do
-          if element.isInstanceOf[Str] then result += element.str
-        result.result()
-      case _ => List.empty
+      case Some(item: Arr) => item.value.collect { case Str(text) => text }.toList
+      case _               => List.empty
 
   private def readLongList(value: Obj, field: String): List[Long] =
     value.value.get(field) match
-      case Some(item) if item.isInstanceOf[Arr] =>
-        val result = List.newBuilder[Long]
-        for element <- item.asInstanceOf[Arr].value.toList do
-          if element.isInstanceOf[Num] then result += element.num.toLong
-        result.result()
-      case _ => List.empty
+      case Some(item: Arr) => item.value.collect { case Num(number) => number.toLong }.toList
+      case _               => List.empty

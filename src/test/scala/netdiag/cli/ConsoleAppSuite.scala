@@ -107,13 +107,13 @@ class ConsoleAppSuite extends FunSuite:
   test("reload перечитывает конфигурационный файл"):
     val directory = Files.createTempDirectory("netdiag-reload")
     val configPath = directory.resolve("config.json")
-    ConfigLoader.save(configPath, config)
+    saveConfig(configPath, config)
     val output = new ByteArrayOutputStream()
     val stream = new PrintStream(output, true, StandardCharsets.UTF_8)
     val input = new BufferedReader(new StringReader("reload\nprofiles\nexit\n"))
-    val app = new ConsoleApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), Logger.disabled, input, stream)
+    val app = openApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), input, stream)
     val office = CheckFixtures.profile.copy(name = "office", description = "Офис")
-    ConfigLoader.save(configPath, config.withProfile(office))
+    saveConfig(configPath, config.withProfile(office))
     app.run()
     stream.flush()
     val text = output.toString(StandardCharsets.UTF_8)
@@ -123,13 +123,13 @@ class ConsoleAppSuite extends FunSuite:
   test("reload с ошибочной конфигурацией оставляет прежние настройки"):
     val directory = Files.createTempDirectory("netdiag-reload-error")
     val configPath = directory.resolve("config.json")
-    ConfigLoader.save(configPath, config)
+    saveConfig(configPath, config)
     val output = new ByteArrayOutputStream()
     val stream = new PrintStream(output, true, StandardCharsets.UTF_8)
     val input = new BufferedReader(new StringReader("reload\nexit\n"))
-    val app = new ConsoleApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), Logger.disabled, input, stream)
+    val app = openApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), input, stream)
     val broken = config.withDefaultProfile("нет-такого")
-    ConfigLoader.save(configPath, broken)
+    saveConfig(configPath, broken)
     app.run()
     stream.flush()
     val text = output.toString(StandardCharsets.UTF_8)
@@ -141,7 +141,7 @@ class ConsoleAppSuite extends FunSuite:
     assert(text.contains("Создание нового профиля"))
     assert(text.contains("Профиль 'office' сохранён в конфигурационном файле."))
     assert(text.contains("Профиль: office"))
-    val saved = ConfigLoader.load(directory.resolve("config.json"))
+    val saved = loadConfig(directory.resolve("config.json"))
     assert(saved.hasProfile("office"))
     assertEquals(saved.profiles("office").description, "Офисный доступ")
     assertEquals(saved.profiles("office").pingCount, 10)
@@ -163,29 +163,29 @@ class ConsoleAppSuite extends FunSuite:
   test("newprofile не затирает правки конфигурации, сделанные извне"):
     val directory = Files.createTempDirectory("netdiag-newprofile-merge")
     val configPath = directory.resolve("config.json")
-    ConfigLoader.save(configPath, config)
+    saveConfig(configPath, config)
     val output = new ByteArrayOutputStream()
     val stream = new PrintStream(output, true, StandardCharsets.UTF_8)
     val input = new BufferedReader(new StringReader((List("newprofile") ++ newProfileAnswers :+ "exit").mkString("\n")))
-    val app = new ConsoleApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), Logger.disabled, input, stream)
+    val app = openApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), input, stream)
     val changed = config.withProfile(CheckFixtures.profile.copy(dnsNames = List("my-dns.example.org")))
-    ConfigLoader.save(configPath, changed)
+    saveConfig(configPath, changed)
     app.run()
     stream.flush()
-    val saved = ConfigLoader.load(configPath)
+    val saved = loadConfig(configPath)
     assert(saved.hasProfile("office"))
     assertEquals(saved.profiles("test").dnsNames, List("my-dns.example.org"))
 
   test("изменения конфигурации извне применяются после reload в текущей сессии"):
     val directory = Files.createTempDirectory("netdiag-reload-session")
     val configPath = directory.resolve("config.json")
-    ConfigLoader.save(configPath, config)
+    saveConfig(configPath, config)
     val runner = new FakeCommandRunner(CheckFixtures.responses())
     val output = new ByteArrayOutputStream()
     val stream = new PrintStream(output, true, StandardCharsets.UTF_8)
     val writer = new PipedWriter()
     val input = new BufferedReader(new PipedReader(writer))
-    val app = new ConsoleApp(configPath, runner, Logger.disabled, input, stream)
+    val app = openApp(configPath, runner, input, stream)
 
     def send(line: String): Unit =
       writer.write(line + "\n")
@@ -205,7 +205,7 @@ class ConsoleAppSuite extends FunSuite:
       send("diagnose")
       waitFor("Полная диагностика по профилю: test")
       val changed = config.withProfile(CheckFixtures.profile.copy(dnsNames = List("my-dns.example.org")))
-      ConfigLoader.save(configPath, changed)
+      saveConfig(configPath, changed)
       send("reload")
       waitFor("Конфигурация перечитана из файла")
       send("diagnose")
@@ -219,17 +219,37 @@ class ConsoleAppSuite extends FunSuite:
   test("повреждённый файл истории не останавливает приложение"):
     val directory = Files.createTempDirectory("netdiag-bad-history")
     val configPath = directory.resolve("config.json")
-    ConfigLoader.save(configPath, config)
+    saveConfig(configPath, config)
     Files.writeString(directory.resolve("history.json"), "это не json", StandardCharsets.UTF_8)
     val output = new ByteArrayOutputStream()
     val stream = new PrintStream(output, true, StandardCharsets.UTF_8)
     val input = new BufferedReader(new StringReader("history\ncompare 1 2\nreport\nexit\n"))
-    val app = new ConsoleApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), Logger.disabled, input, stream)
+    val app = openApp(configPath, new FakeCommandRunner(CheckFixtures.responses()), input, stream)
     app.run()
     stream.flush()
     val text = output.toString(StandardCharsets.UTF_8)
     assert(text.contains("Не удалось прочитать историю"))
     assert(text.contains("Нет данных для отчёта"))
+
+  private def saveConfig(path: Path, value: AppConfig): Unit =
+    ConfigLoader.save(path, value) match
+      case Right(_)    => ()
+      case Left(error) => fail(s"не удалось сохранить конфигурацию: ${error.describe.mkString("; ")}")
+
+  private def loadConfig(path: Path): AppConfig =
+    ConfigLoader.load(path) match
+      case Right(value) => value
+      case Left(error)  => fail(s"не удалось прочитать конфигурацию: ${error.describe.mkString("; ")}")
+
+  private def openApp(
+      configPath: Path,
+      runner: netdiag.process.CommandRunner,
+      input: BufferedReader,
+      output: PrintStream
+  ): ConsoleApp =
+    ConsoleApp.create(configPath, runner, Logger.disabled, input, output) match
+      case Right(app)  => app
+      case Left(error) => fail(s"не удалось создать приложение: ${error.describe.mkString("; ")}")
 
   /** Ответы на вопросы мастера создания профиля. */
   private def newProfileAnswers: List[String] =
@@ -247,12 +267,12 @@ class ConsoleAppSuite extends FunSuite:
   private def runApp(lines: List[String], configBefore: AppConfig = config): (String, FakeCommandRunner, Path) =
     val directory = Files.createTempDirectory("netdiag-cli")
     val configPath = directory.resolve("config.json")
-    ConfigLoader.save(configPath, configBefore)
+    saveConfig(configPath, configBefore)
     val runner = new FakeCommandRunner(CheckFixtures.responses())
     val output = new ByteArrayOutputStream()
     val stream = new PrintStream(output, true, StandardCharsets.UTF_8)
     val input = new BufferedReader(new StringReader((lines :+ "exit").mkString("\n")))
-    val app = new ConsoleApp(configPath, runner, Logger.disabled, input, stream)
+    val app = openApp(configPath, runner, input, stream)
     app.run()
     stream.flush()
     (output.toString(StandardCharsets.UTF_8), runner, directory)

@@ -27,13 +27,13 @@ class TraceCheck(runner: CommandRunner, logger: Logger):
       val limit = profile.maximumRouteHops.toLong * 1000L + startReserveMilliseconds
       val result = runner.run(toolName, arguments, limit)
       val finishedAt = Instant.now()
-      logger.info(s"Трассировка завершена: target=$target, код завершения=${result.exitCode}")
+      logger.info(s"Трассировка завершена: target=$target, код завершения=${result.exitCodeText}")
 
       if result.startError.isDefined then return processFailed(target, startedAt, finishedAt, result)
 
       TracertParser.parse(result.allOutput) match
-        case None => formatNotRecognized(target, startedAt, finishedAt, result)
-        case Some(trace) => buildResult(target, startedAt, finishedAt, result, trace.hops, trace.reachedTarget)
+        case Left(_) => formatNotRecognized(target, startedAt, finishedAt, result)
+        case Right(trace) => buildResult(target, startedAt, finishedAt, result, trace.hops, trace.reachedTarget)
     catch
       case error: Exception => internalError(target, startedAt, error)
 
@@ -48,14 +48,12 @@ class TraceCheck(runner: CommandRunner, logger: Logger):
     val silent = hops.filter(hop => !hop.answered)
     val slow = slowHops(hops)
 
-    val warnings = List.newBuilder[String]
-    if result.timedOut then warnings += s"Превышено время ожидания трассировки: $target"
-    if !reachedTarget then warnings += s"Конечная цель $target не достигнута"
-    if silent.nonEmpty then
-      warnings += s"Переходы без ответа: ${silent.map(hop => hop.index).mkString(", ")}"
-    for hop <- slow do
-      warnings += s"Резкий скачок задержки на переходе ${hop.index}"
-    val warningList = warnings.result()
+    val warnings = List(
+      Option.when(result.timedOut)(s"Превышено время ожидания трассировки: $target"),
+      Option.when(!reachedTarget)(s"Конечная цель $target не достигнута"),
+      Option.when(silent.nonEmpty)(s"Переходы без ответа: ${silent.map(hop => hop.index).mkString(", ")}")
+    ).flatten ++ slow.map(hop => s"Резкий скачок задержки на переходе ${hop.index}")
+    val warningList = warnings
 
     val status = evaluateStatus(hops, reachedTarget, result.timedOut)
     if status != CheckStatus.Success then
@@ -84,31 +82,19 @@ class TraceCheck(runner: CommandRunner, logger: Logger):
 
   //средняя задержка
   private def hopAverage(hop: TraceHop): Option[Long] =
-    if hop.timesMs.isEmpty then None
-    else
-      var sum = 0L
-      for value <- hop.timesMs do sum += value
-      Some(sum / hop.timesMs.length.toLong)
+    Option.when(hop.timesMs.nonEmpty)(hop.timesMs.sum / hop.timesMs.length.toLong)
 
   private def overallAverage(hops: List[TraceHop]): Option[Long] =
-    val values = hops.map(hop => hopAverage(hop)).filter(value => value.isDefined).map(value => value.get)
-    if values.isEmpty then None
-    else
-      var sum = 0L
-      for value <- values do sum += value
-      Some(sum / values.length.toLong)
+    val values = hops.flatMap(hopAverage)
+    Option.when(values.nonEmpty)(values.sum / values.length.toLong)
 
   private def slowHops(hops: List[TraceHop]): List[TraceHop] =
     overallAverage(hops) match
       case None => List.empty
       case Some(baseline) =>
-        val result = List.newBuilder[TraceHop]
-        for hop <- hops do
-          hopAverage(hop) match
-            case Some(value) =>
-              if value >= slowHopMinimumMs && value >= baseline * slowHopMultiplier then result += hop
-            case None => ()
-        result.result()
+        hops.filter { hop =>
+          hopAverage(hop).exists(value => value >= slowHopMinimumMs && value >= baseline * slowHopMultiplier)
+        }
 
   private def toolMissing(target: String, startedAt: Instant): TraceResult =
     logger.warn(s"Трассировка $target недоступна: утилита $toolName не найдена")
@@ -129,7 +115,7 @@ class TraceCheck(runner: CommandRunner, logger: Logger):
   private def internalError(target: String, startedAt: Instant, error: Exception): TraceResult =
     logger.error(s"Трассировка $target завершилась внутренней ошибкой", error)
     emptyResult(target, startedAt, Instant.now(), CheckStatus.Failed,
-      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), -1, "", complete = false)
+      List(s"Внутренняя ошибка проверки: ${error.getMessage}"), None, "", complete = false)
 
   private def emptyResult(
       target: String,
@@ -137,7 +123,7 @@ class TraceCheck(runner: CommandRunner, logger: Logger):
       finishedAt: Instant,
       status: CheckStatus,
       warnings: List[String],
-      exitCode: Int = -1,
+      exitCode: Option[Int] = None,
       rawOutput: String = "",
       complete: Boolean = false
   ): TraceResult =

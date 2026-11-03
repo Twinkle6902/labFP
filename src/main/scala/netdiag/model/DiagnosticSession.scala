@@ -40,9 +40,4 @@ case class DiagnosticSession(
     checks.filter(check => check.status == CheckStatus.Unavailable)
 
   private def pingsOfType(kind: CheckType): List[PingResult] =
-    val result = List.newBuilder[PingResult]
-    for check <- checks do
-      check match
-        case ping: PingResult if ping.checkType == kind => result += ping
-        case _                                          => ()
-    result.result()
+    checks.collect { case ping: PingResult if ping.checkType == kind => ping }

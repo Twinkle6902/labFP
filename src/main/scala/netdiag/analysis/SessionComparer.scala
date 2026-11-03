@@ -69,22 +69,11 @@ object SessionComparer:
     worstLoss(session.externalPings)
 
   private def worstLoss(pings: List[netdiag.model.PingResult]): Option[Double] =
-    if pings.isEmpty then None
-    else
-      var worst = pings.head.lossPercent
-      for ping <- pings do
-        if ping.lossPercent > worst then worst = ping.lossPercent
-      Some(worst)
+    pings.map(ping => ping.lossPercent).maxOption
 
   //наибольшая задержка до внешних узлов
   private def externalLatency(session: DiagnosticSession): Option[Long] =
-    val values = session.externalPings.flatMap(ping => ping.avgMs)
-    if values.isEmpty then None
-    else
-      var worst = values.head
-      for value <- values do
-        if value > worst then worst = value
-      Some(worst)
+    session.externalPings.flatMap(ping => ping.avgMs).maxOption
 
   private def dnsState(session: DiagnosticSession): String =
     if session.dnsResults.isEmpty then "не проверялось"
@@ -114,63 +103,57 @@ object SessionComparer:
 
 
   private def changes(first: DiagnosticSession, second: DiagnosticSession): List[String] =
-    val result = List.newBuilder[String]
+    List(
+      compareLoss("шлюза", gatewayLoss(first), gatewayLoss(second)),
+      compareLoss("внешнего узла", externalLoss(first), externalLoss(second)),
+      compareLatency(externalLatency(first), externalLatency(second)),
+      compareState("DNS", dnsState(first), dnsState(second)),
+      compareState("HTTP", httpState(first), httpState(second)),
+      routeChange(first, second),
+      conclusionChange(first, second)
+    ).flatten
 
-    compareLoss(result, "шлюза", gatewayLoss(first), gatewayLoss(second))
-    compareLoss(result, "внешнего узла", externalLoss(first), externalLoss(second))
-    compareLatency(result, externalLatency(first), externalLatency(second))
-    compareState(result, "DNS", dnsState(first), dnsState(second))
-    compareState(result, "HTTP", httpState(first), httpState(second))
+  private def routeChange(first: DiagnosticSession, second: DiagnosticSession): Option[String] =
+    val before = first.traceResult.map(_.hops.size)
+    val after = second.traceResult.map(_.hops.size)
+    Option.when(before != after)(
+      s"маршрут изменился: было переходов ${hopsText(first)}, стало ${hopsText(second)}"
+    )
 
-    if first.traceResult.map(_.hops.size) != second.traceResult.map(_.hops.size) then
-      result += s"маршрут изменился: было переходов ${hopsText(first)}, стало ${hopsText(second)}"
+  private def conclusionChange(first: DiagnosticSession, second: DiagnosticSession): Option[String] =
+    Option.when(first.conclusion.kind != second.conclusion.kind)(
+      s"заключение изменилось: было «${first.conclusion.title}», стало «${second.conclusion.title}»"
+    )
 
-    if first.conclusion.kind != second.conclusion.kind then
-      result += s"заключение изменилось: было «${first.conclusion.title}», стало «${second.conclusion.title}»"
-
-    result.result()
-
-  private def compareLoss(
-      result: scala.collection.mutable.Builder[String, List[String]],
-      name: String,
-      first: Option[Double],
-      second: Option[Double]
-  ): Unit =
+  private def compareLoss(name: String, first: Option[Double], second: Option[Double]): Option[String] =
     (first, second) match
       case (Some(before), Some(after)) =>
         if after > before + lossDifference then
-          result += s"качество соединения до $name ухудшилось: потери выросли с ${percentText(first)} до ${percentText(second)}"
+          Some(s"качество соединения до $name ухудшилось: потери выросли с ${percentText(first)} до ${percentText(second)}")
         else if before > after + lossDifference then
-          result += s"качество соединения до $name улучшилось: потери снизились с ${percentText(first)} до ${percentText(second)}"
-      case _ => ()
+          Some(s"качество соединения до $name улучшилось: потери снизились с ${percentText(first)} до ${percentText(second)}")
+        else None
+      case _ => None
 
-  private def compareLatency(
-      result: scala.collection.mutable.Builder[String, List[String]],
-      first: Option[Long],
-      second: Option[Long]
-  ): Unit =
+  private def compareLatency(first: Option[Long], second: Option[Long]): Option[String] =
     (first, second) match
       case (Some(before), Some(after)) =>
         val grew = after - before
         if grew > latencyDifferenceMs && after > before * latencyShare then
-          result += s"задержка выросла с ${millisText(first)} до ${millisText(second)}"
+          Some(s"задержка выросла с ${millisText(first)} до ${millisText(second)}")
         else if before - after > latencyDifferenceMs && before > after * latencyShare then
-          result += s"задержка снизилась с ${millisText(first)} до ${millisText(second)}"
-      case _ => ()
+          Some(s"задержка снизилась с ${millisText(first)} до ${millisText(second)}")
+        else None
+      case _ => None
 
-  private def compareState(
-      result: scala.collection.mutable.Builder[String, List[String]],
-      name: String,
-      first: String,
-      second: String
-  ): Unit =
-    if first == second then ()
-    else if first == "успешно" && second == "недоступен" then result += s"$name перестал отвечать"
-    else if first == "недоступен" && second == "успешно" then result += s"$name снова отвечает"
-    else if first == "успешно" && second == "медленно" then result += s"$name отвечает медленнее прежнего"
-    else if first == "медленно" && second == "успешно" then result += s"$name снова отвечает быстро"
-    else if first == "успешно" && second == "ошибка" then result += s"появилась ошибка $name"
-    else if first == "ошибка" && second == "успешно" then result += s"ошибка $name больше не наблюдается"
-    else if first == "не проверялось" then result += s"в новом запуске выполнена проверка $name: $second"
-    else if second == "не проверялось" then result += s"в новом запуске проверка $name не выполнялась"
-    else result += s"изменилось состояние $name: было «$first», стало «$second»"
+  private def compareState(name: String, first: String, second: String): Option[String] =
+    if first == second then None
+    else if first == "успешно" && second == "недоступен" then Some(s"$name перестал отвечать")
+    else if first == "недоступен" && second == "успешно" then Some(s"$name снова отвечает")
+    else if first == "успешно" && second == "медленно" then Some(s"$name отвечает медленнее прежнего")
+    else if first == "медленно" && second == "успешно" then Some(s"$name снова отвечает быстро")
+    else if first == "успешно" && second == "ошибка" then Some(s"появилась ошибка $name")
+    else if first == "ошибка" && second == "успешно" then Some(s"ошибка $name больше не наблюдается")
+    else if first == "не проверялось" then Some(s"в новом запуске выполнена проверка $name: $second")
+    else if second == "не проверялось" then Some(s"в новом запуске проверка $name не выполнялась")
+    else Some(s"изменилось состояние $name: было «$first», стало «$second»")

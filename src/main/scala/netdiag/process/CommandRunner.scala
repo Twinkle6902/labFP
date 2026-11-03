@@ -29,32 +29,11 @@ object OutputDecoder:
   def decode(bytes: Array[Byte], consoleCharset: Option[Charset]): String =
     if bytes.isEmpty then ""
     else
-      val usable = List.newBuilder[String]
-      val names = List.newBuilder[String]
-      var charsetIndex = 0
-      val candidates = orderCandidates(consoleCharset)
-      while charsetIndex < candidates.length do
-        val charset = candidates(charsetIndex)
-        val text = new String(bytes, charset)
-        if !text.contains('�') && !names.result().contains(charset.name) then
-          usable += text
-          names += charset.name
-        charsetIndex += 1
-
-      val texts = usable.result()
-      if texts.isEmpty then new String(bytes, StandardCharsets.UTF_8)
-      else
-        var best = texts.head
-        var bestScore = score(best)
-        var index = 1
-        while index < texts.length do
-          val current = texts(index)
-          val currentScore = score(current)
-          if currentScore > bestScore then
-            best = current
-            bestScore = currentScore
-          index += 1
-        best
+      val texts = orderCandidates(consoleCharset)
+        .distinctBy(charset => charset.name)
+        .map(charset => new String(bytes, charset))
+        .filterNot(text => text.contains('�'))
+      texts.maxByOption(score).getOrElse(new String(bytes, StandardCharsets.UTF_8))
 
   private def orderCandidates(consoleCharset: Option[Charset]): List[Charset] =
     consoleCharset.toList ++ List(
@@ -66,10 +45,7 @@ object OutputDecoder:
 
   private def score(text: String): Int =
     val lower = text.toLowerCase
-    var result = 0
-    for hint <- hints do
-      if lower.contains(hint) then result += 1
-    result
+    hints.count(hint => lower.contains(hint))
 
   private def forName(name: String): Charset =
     try Charset.forName(name)
@@ -78,7 +54,7 @@ object OutputDecoder:
 case class CommandResult(
     program: String,
     arguments: List[String],
-    exitCode: Int,
+    exitCode: Option[Int],
     stdout: String,
     stderr: String,
     timedOut: Boolean,
@@ -91,7 +67,10 @@ case class CommandResult(
 
   def durationMs: Long = finishedAt.toEpochMilli - startedAt.toEpochMilli
 
-  def isSuccess: Boolean = exitCode == 0 && !timedOut && startError.isEmpty
+  /** Код завершения процесса; отсутствует, если процесс не завершился или не запустился. */
+  def exitCodeText: String = exitCode.map(_.toString).getOrElse("нет")
+
+  def isSuccess: Boolean = exitCode.contains(0) && !timedOut && startError.isEmpty
 
   def allOutput: String =
     if stderr.trim.isEmpty then stdout
@@ -105,7 +84,7 @@ case class CommandResult(
   def describe: List[String] =
     val head = List(
       s"Команда: $commandLine",
-      s"Код завершения: $exitCode",
+      s"Код завершения: $exitCodeText",
       s"Время выполнения: $durationMs мс"
     )
     val time = if timedOut then List("Превышено время ожидания") else List.empty
@@ -123,11 +102,11 @@ class SystemCommandRunner(logger: Logger) extends CommandRunner:
   private var consoleCodePage: Option[Charset] = None
 
   def consoleCharset: Option[Charset] =
-    if consoleCodePage.isDefined then consoleCodePage
-    else
+    consoleCodePage.orElse {
       val detected = detectConsoleCharset()
       consoleCodePage = detected
       detected
+    }
 
   private def detectConsoleCharset(): Option[Charset] =
     try
@@ -148,11 +127,10 @@ class SystemCommandRunner(logger: Logger) extends CommandRunner:
     val startedAt = Instant.now()
     logger.info(s"Запуск внешней команды: ${(program :: arguments).mkString(" ")}")
 
-    var process: Process = null
     try
       val builder = new ProcessBuilder()
       builder.command((program :: arguments)*)
-      process = builder.start()
+      val process = builder.start()
 
       val outTask = new FutureTask[Array[Byte]](() => readAll(process.getInputStream))
       val errTask = new FutureTask[Array[Byte]](() => readAll(process.getErrorStream))
@@ -174,7 +152,7 @@ class SystemCommandRunner(logger: Logger) extends CommandRunner:
       val stdout = OutputDecoder.decode(waitBytes(outTask), charset)
       val stderr = OutputDecoder.decode(waitBytes(errTask), charset)
       val finishedAt = Instant.now()
-      val exitCode = if timedOut then -1 else process.exitValue()
+      val exitCode = if timedOut then None else Some(process.exitValue())
 
       val result = CommandResult(
         program = program,
@@ -195,9 +173,9 @@ class SystemCommandRunner(logger: Logger) extends CommandRunner:
         val result = CommandResult(
           program = program,
           arguments = arguments,
-          exitCode = -1,
+          exitCode = None,
           stdout = "",
-          stderr = if error.getMessage == null then "" else error.getMessage,
+          stderr = Option(error.getMessage).getOrElse(""),
           timedOut = false,
           startError = Some(error.getClass.getSimpleName),
           startedAt = startedAt,
@@ -207,7 +185,7 @@ class SystemCommandRunner(logger: Logger) extends CommandRunner:
         result
 
   private def logResult(result: CommandResult): Unit =
-    logger.info(s"Команда завершена: ${result.commandLine}, код: ${result.exitCode}, время: ${result.durationMs} мс")
+    logger.info(s"Команда завершена: ${result.commandLine}, код: ${result.exitCodeText}, время: ${result.durationMs} мс")
     if result.timedOut then
       logger.warn(s"Превышено время ожидания команды: ${result.commandLine}")
 

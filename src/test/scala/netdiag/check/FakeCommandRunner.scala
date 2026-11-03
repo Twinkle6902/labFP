@@ -30,7 +30,7 @@ object FakeCommandRunner:
   def result(
       command: String,
       output: String,
-      exitCode: Int = 0,
+      exitCode: Option[Int] = Some(0),
       timedOut: Boolean = false,
       startError: Option[String] = None
   ): CommandResult =

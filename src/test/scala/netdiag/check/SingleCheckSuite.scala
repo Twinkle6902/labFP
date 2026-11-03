@@ -1,10 +1,7 @@
 package netdiag.check
 
-import netdiag.config.Profile
-import netdiag.log.Logger
 import netdiag.model.{CheckStatus, CheckType}
 import netdiag.os.OsDetector
-import netdiag.process.ToolReport
 
 /** Тесты отдельных проверок на подставном выводе утилит. */
 class SingleCheckSuite extends munit.FunSuite:
@@ -41,7 +38,7 @@ class SingleCheckSuite extends munit.FunSuite:
   }
 
   test("шлюз определяется автоматически, если в профиле auto") {
-    val autoProfile = profile.copy(gateway = "auto")
+    val autoProfile = profile.copy(gateway = netdiag.config.Gateway.Auto)
     val check = new InterfaceCheck(runner(responses()), logger)
     val result = check.run(autoProfile, allTools)
     assertEquals(result.gateway, Some("192.168.3.1"))
@@ -58,7 +55,7 @@ class SingleCheckSuite extends munit.FunSuite:
         |   Основной шлюз. . . . . . . . . : 0.0.0.0
         |""".stripMargin
     val check = new InterfaceCheck(runner(responses(ipconfig = text)), logger)
-    val result = check.run(profile.copy(gateway = "auto"), allTools)
+    val result = check.run(profile.copy(gateway = netdiag.config.Gateway.Auto), allTools)
     assertEquals(result.status, CheckStatus.Failed)
     assert(result.warnings.exists(line => line.contains("Маршрут по умолчанию")), "ожидалось предупреждение о маршруте")
   }

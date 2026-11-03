@@ -1,19 +1,20 @@
 package netdiag.config
 
+import netdiag.error.ProfileError
 
 // cоздание нового профиля по вопросам пользователя
 
 object ProfileFactory:
 
 
-  def create(ask: String => String, out: String => Unit = line => println(line)): Either[List[String], Profile] =
+  def create(ask: String => String, out: String => Unit): Either[ProfileError, Profile] =
     out("Создание нового профиля. Чтобы отменить, оставьте имя профиля пустым.")
 
     val name = ask("Имя профиля: ").trim
     if name.isEmpty then
-      return Left(List("профиль не создан"))
+      return Left(ProfileError.Cancelled)
     if !name.forall(isNameSymbol) then
-      return Left(List(s"имя профиля '$name' содержит недопустимые символы"))
+      return Left(ProfileError.InvalidName(name))
 
     val description = ask("Описание: ").trim
     val gateway = ask("Шлюз (auto или адрес): ").trim
@@ -44,11 +45,13 @@ object ProfileFactory:
     val profile = Profile(
       name = name,
       description = description,
-      gateway = if gateway.isEmpty then "auto" else gateway,
+      gateway =
+        if gateway.isEmpty || gateway.toLowerCase == "auto" then Gateway.Auto
+        else Gateway.Address(gateway),
       externalIpTargets = externalIpTargets,
       dnsNames = dnsNames,
       httpTargets = httpTargets,
-      traceTarget = traceTarget,
+      traceTarget = if traceTarget.isEmpty then None else Some(traceTarget),
       pingCount = pingCount,
       timeoutMilliseconds = timeout,
       maximumRouteHops = hops,
@@ -56,7 +59,7 @@ object ProfileFactory:
     )
 
     val validation = ConfigValidator.validateProfile(profile)
-    if validation.isValid then Right(profile) else Left(validation.errors)
+    if validation.isValid then Right(profile) else Left(ProfileError.InvalidProfile(validation.errors))
 
   private def isNameSymbol(character: Char): Boolean =
     character.isLetterOrDigit || character == '-' || character == '_'
@@ -68,22 +71,16 @@ object ProfileFactory:
 
   private def askInt(ask: String => String, out: String => Unit, question: String, default: Int): Int =
     val answer = ask(question).trim
-    if answer.isEmpty then default
-    else
-      try
-        answer.toInt
-      catch
-        case _: NumberFormatException =>
-          out(s"$answer не является числом, использовано значение $default.")
-          default
+    answer.toIntOption match
+      case Some(value) => value
+      case None =>
+        if answer.nonEmpty then out(s"$answer не является числом, использовано значение $default.")
+        default
 
   private def askDouble(ask: String => String, out: String => Unit, question: String, default: Double): Double =
     val answer = ask(question).trim
-    if answer.isEmpty then default
-    else
-      try
-        answer.toDouble
-      catch
-        case _: NumberFormatException =>
-          out(s"$answer не является числом, использовано значение $default.")
-          default
+    answer.toDoubleOption match
+      case Some(value) => value
+      case None =>
+        if answer.nonEmpty then out(s"$answer не является числом, использовано значение $default.")
+        default

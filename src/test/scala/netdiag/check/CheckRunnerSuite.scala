@@ -58,7 +58,7 @@ class CheckRunnerSuite extends munit.FunSuite:
         |   Основной шлюз. . . . . . . . . : 0.0.0.0
         |""".stripMargin
     val fake = new FakeCommandRunner(responses(ipconfig = text))
-    val checks = new CheckRunner(fake, logger).run(profile.copy(gateway = "auto"), allTools)
+    val checks = new CheckRunner(fake, logger).run(profile.copy(gateway = netdiag.config.Gateway.Auto), allTools)
 
     assertEquals(checks.gatewayPings.size, 1)
     val gateway = checks.gatewayPings.head
@@ -71,7 +71,7 @@ class CheckRunnerSuite extends munit.FunSuite:
 
   test("пустой узел трассировки не мешает остальным проверкам") {
     val fake = new FakeCommandRunner(responses())
-    val checks = new CheckRunner(fake, logger).run(profile.copy(traceTarget = ""), allTools)
+    val checks = new CheckRunner(fake, logger).run(profile.copy(traceTarget = None), allTools)
     assertEquals(checks.traceResult, None)
     assertEquals(checks.results.size, 5)
     assertEquals(checks.results.forall(result => result.status == CheckStatus.Success), true)

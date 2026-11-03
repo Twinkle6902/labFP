@@ -17,6 +17,36 @@ class HistoryStoreSuite extends munit.FunSuite:
     val file = directory.resolve("history.json")
     (directory, new HistoryStore(file, logger))
 
+  private def loadSessions(store: HistoryStore): List[DiagnosticSession] =
+    store.load() match
+      case Right(sessions) => sessions
+      case Left(error)     => fail(s"не удалось прочитать историю: ${error.describe.mkString("; ")}")
+
+  private def appendSession(store: HistoryStore, session: DiagnosticSession): Unit =
+    store.append(session) match
+      case Right(_)    => ()
+      case Left(error) => fail(s"не удалось сохранить историю: ${error.describe.mkString("; ")}")
+
+  private def nextId(store: HistoryStore): Int =
+    store.nextId() match
+      case Right(id)   => id
+      case Left(error) => fail(s"не удалось получить номер запуска: ${error.describe.mkString("; ")}")
+
+  private def findSession(store: HistoryStore, id: Int): Option[DiagnosticSession] =
+    store.find(id) match
+      case Right(value) => value
+      case Left(error)  => fail(s"не удалось найти запуск: ${error.describe.mkString("; ")}")
+
+  private def lastSessions(store: HistoryStore, count: Int): List[DiagnosticSession] =
+    store.last(count) match
+      case Right(sessions) => sessions
+      case Left(error)     => fail(s"не удалось получить запуски: ${error.describe.mkString("; ")}")
+
+  private def idsList(store: HistoryStore): List[Int] =
+    store.ids() match
+      case Right(values) => values
+      case Left(error)   => fail(s"не удалось получить номера запусков: ${error.describe.mkString("; ")}")
+
   /** Запуск со всеми видами проверок. */
   private def sampleSession(id: Int): DiagnosticSession =
     val checks = buildChecks(
@@ -31,15 +61,15 @@ class HistoryStoreSuite extends munit.FunSuite:
 
   test("пустая история: файл ещё не создан") {
     val (_, store) = newStore()
-    assertEquals(store.load(), Nil)
-    assertEquals(store.nextId(), 1)
-    assertEquals(store.ids, Nil)
+    assertEquals(loadSessions(store), Nil)
+    assertEquals(nextId(store), 1)
+    assertEquals(idsList(store), Nil)
   }
 
   test("запуск сохраняется и читается обратно без потерь") {
     val (_, store) = newStore()
-    store.append(sampleSession(1))
-    val loaded = store.load()
+    appendSession(store, sampleSession(1))
+    val loaded = loadSessions(store)
     assertEquals(loaded.size, 1)
     val original = sampleSession(1)
     val copy = loaded.head
@@ -60,8 +90,8 @@ class HistoryStoreSuite extends munit.FunSuite:
 
   test("сохраняются все поля результатов проверок") {
     val (_, store) = newStore()
-    store.append(sampleSession(1))
-    val checks = store.load().head.checks
+    appendSession(store, sampleSession(1))
+    val checks = loadSessions(store).head.checks
 
     val interfaceResult = checks.collectFirst { case result: InterfaceResult => result }.get
     assertEquals(interfaceResult.interfaces.size, 1)
@@ -113,8 +143,8 @@ class HistoryStoreSuite extends munit.FunSuite:
           case other            => other
       )
     )
-    store.append(withRaw)
-    val ping = store.load().head.checks.collectFirst { case result: PingResult => result }.get
+    appendSession(store, withRaw)
+    val ping = loadSessions(store).head.checks.collectFirst { case result: PingResult => result }.get
     assertEquals(ping.rawOutput, "Статистика Ping для 1.1.1.1: вывод")
     Files.deleteIfExists(directory.resolve("history.json"))
     Files.deleteIfExists(directory)
@@ -122,39 +152,38 @@ class HistoryStoreSuite extends munit.FunSuite:
 
   test("номера запусков продолжаются") {
     val (_, store) = newStore()
-    store.append(sampleSession(1))
-    store.append(sampleSession(2))
-    assertEquals(store.ids, List(1, 2))
-    assertEquals(store.nextId(), 3)
+    appendSession(store, sampleSession(1))
+    appendSession(store, sampleSession(2))
+    assertEquals(idsList(store), List(1, 2))
+    assertEquals(nextId(store), 3)
   }
 
   test("запуск находится по номеру") {
     val (_, store) = newStore()
-    store.append(sampleSession(1))
-    store.append(sampleSession(2))
-    assertEquals(store.find(2).map(_.id), Some(2))
-    assertEquals(store.find(7), None)
+    appendSession(store, sampleSession(1))
+    appendSession(store, sampleSession(2))
+    assertEquals(findSession(store, 2).map(_.id), Some(2))
+    assertEquals(findSession(store, 7), None)
   }
 
   test("последние запуски выбираются в обратном порядке") {
     val (_, store) = newStore()
-    for id <- 1 to 5 do store.append(sampleSession(id))
-    assertEquals(store.last(2).map(_.id), List(4, 5))
+    for id <- 1 to 5 do appendSession(store, sampleSession(id))
+    assertEquals(lastSessions(store, 2).map(_.id), List(4, 5))
   }
 
   test("история ограничена по размеру файла") {
     val (_, store) = newStore()
-    for id <- 1 to HistoryStore.maxSessions + 10 do store.append(sampleSession(id))
-    val ids = store.ids
+    for id <- 1 to HistoryStore.maxSessions + 10 do appendSession(store, sampleSession(id))
+    val ids = idsList(store)
     assertEquals(ids.size, HistoryStore.maxSessions)
     assertEquals(ids.last, HistoryStore.maxSessions + 10)
   }
 
-  test("повреждённый файл не приводит к аварии: чтение возвращает пустую историю") {
+  test("повреждённый файл не приводит к аварии: чтение возвращает ошибку") {
     val (directory, store) = newStore()
     Files.write(directory.resolve("history.json"), "{ это не json".getBytes(StandardCharsets.UTF_8))
-    intercept[HistoryException]:
-      store.load()
+    assert(store.load().isLeft)
     Files.deleteIfExists(directory.resolve("history.json"))
     Files.deleteIfExists(directory)
   }
@@ -179,7 +208,9 @@ class HistoryStoreSuite extends munit.FunSuite:
         |  ]
         |}
         |""".stripMargin
-    val sessions = HistoryStore.fromJson(text)
+    val sessions = HistoryStore.fromJson(text) match
+      case Right(value) => value
+      case Left(error)  => fail(s"не удалось разобрать историю: ${error.describe.mkString("; ")}")
     assertEquals(sessions.size, 1)
     assertEquals(sessions.head.id, 7)
     assertEquals(sessions.head.profileName, "home")

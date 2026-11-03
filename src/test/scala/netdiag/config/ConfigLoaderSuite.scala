@@ -8,14 +8,19 @@ class ConfigLoaderSuite extends munit.FunSuite:
     try String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
     finally stream.close()
 
+  private def parse(text: String): AppConfig =
+    ConfigLoader.parse(text) match
+      case Right(config) => config
+      case Left(error)   => fail(s"конфигурация не разобрана: ${error.describe.mkString("; ")}")
+
   test("шаблон конфигурации разбирается без ошибок") {
-    val config = ConfigLoader.parse(defaultTemplate)
+    val config = parse(defaultTemplate)
     assertEquals(config.defaultProfile, "home")
     assert(config.profiles.nonEmpty, "в шаблоне должны быть профили")
   }
 
   test("профили шаблона содержат все необходимые поля") {
-    val config = ConfigLoader.parse(defaultTemplate)
+    val config = parse(defaultTemplate)
     for name <- config.profileNames do
       val profile = config.profiles(name)
       assert(profile.externalIpTargets.nonEmpty, s"в профиле $name должны быть внешние цели")
@@ -25,28 +30,30 @@ class ConfigLoaderSuite extends munit.FunSuite:
   }
 
   test("профиль по умолчанию существует среди профилей") {
-    val config = ConfigLoader.parse(defaultTemplate)
+    val config = parse(defaultTemplate)
     assert(config.hasProfile(config.defaultProfile), "профиль по умолчанию должен существовать")
   }
 
   test("шаблон проходит проверку без ошибок") {
-    val config = ConfigLoader.parse(defaultTemplate)
+    val config = parse(defaultTemplate)
     val result = ConfigValidator.validate(config)
-    assert(result.isValid, s"ожидались ошибки: ${result.errors.mkString("; ")}")
+    assert(result.isValid, s"ожидались ошибки: ${result.errors.map(_.describe).mkString("; ")}")
   }
 
   test("профили из README присутствуют в шаблоне") {
-    val config = ConfigLoader.parse(defaultTemplate)
+    val config = parse(defaultTemplate)
     for name <- List("home", "university", "work", "hotspot", "service") do
       assert(config.hasProfile(name), s"в шаблоне должен быть профиль $name")
   }
 
   test("конфигурация переживает запись и повторное чтение") {
-    val original = ConfigLoader.parse(defaultTemplate)
+    val original = parse(defaultTemplate)
     val path = java.nio.file.Files.createTempFile("netdiag-config", ".json")
     try
-      ConfigLoader.save(path, original)
-      val restored = ConfigLoader.parse(String(java.nio.file.Files.readAllBytes(path)))
+      ConfigLoader.save(path, original) match
+        case Right(_)    => ()
+        case Left(error) => fail(s"не удалось сохранить конфигурацию: ${error.describe.mkString("; ")}")
+      val restored = parse(String(java.nio.file.Files.readAllBytes(path)))
       assertEquals(restored.defaultProfile, original.defaultProfile)
       assertEquals(restored.logFile, original.logFile)
       assertEquals(restored.profileNames, original.profileNames)

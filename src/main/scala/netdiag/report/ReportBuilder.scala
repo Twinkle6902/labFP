@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import netdiag.error.ReportError
 import netdiag.log.Logger
 import netdiag.model.DiagnosticSession
 
@@ -13,24 +14,21 @@ object ReportBuilder:
   private val timeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
 
   def build(session: DiagnosticSession): List[String] =
-    val sections = List.newBuilder[List[String]]
-    sections += header(session)
-    sections += interfaceSection(session)
-    sections += pingSection(session)
-    sections += dnsSection(session)
-    sections += httpSection(session)
-    sections += traceSection(session)
-    sections += conclusionSection(session)
-    sections += warningSection(session)
-    sections += completenessSection(session)
-    sections += rawOutputSection(session)
-    val result = List.newBuilder[String]
-    for part <- sections.result() do
-      if part.nonEmpty then result ++= part
-    result.result()
+    List(
+      header(session),
+      interfaceSection(session),
+      pingSection(session),
+      dnsSection(session),
+      httpSection(session),
+      traceSection(session),
+      conclusionSection(session),
+      warningSection(session),
+      completenessSection(session),
+      rawOutputSection(session)
+    ).filter(_.nonEmpty).flatten
 
   //сохранение отчёта 
-  def save(directory: Path, session: DiagnosticSession, logger: Logger): Path =
+  def save(directory: Path, session: DiagnosticSession, logger: Logger): Either[ReportError, Path] =
     val fileName = s"diagnostic-${session.id}-${timeFormat.format(session.startedAt).replace(":", "-")}.txt"
     val path = directory.resolve(fileName)
     try
@@ -38,10 +36,9 @@ object ReportBuilder:
       val text = build(session).mkString(System.lineSeparator(), System.lineSeparator(), "")
       Files.write(path, text.getBytes(StandardCharsets.UTF_8))
       logger.info(s"Отчёт сохранён: $path")
-      path
+      Right(path)
     catch
-      case _: Exception =>
-        throw HistoryException(s"не удалось сохранить отчёт: $path")
+      case _: Exception => Left(ReportError.WriteFailed(path))
 
 
   private def header(session: DiagnosticSession): List[String] =
@@ -66,35 +63,37 @@ object ReportBuilder:
         section("Конфигурация сетевых интерфейсов", List("  проверка интерфейсов не выполнялась"))
 
   private def pingSection(session: DiagnosticSession): List[String] =
-    val pings = session.gatewayPings ++ session.externalPings
-    if pings.isEmpty then List.empty
-    else
-      val rows = List.newBuilder[String]
-      for ping <- pings do
-        rows += s"  [${ping.status.label}] ${ping.kind.label} ${ping.target}"
-        for line <- ping.describe do rows += s"    $line"
-        rows += ""
-      section("Результаты проверки доступности (ping)", rows.result().dropRight(1))
+    resultsSection(
+      "Результаты проверки доступности (ping)",
+      session.gatewayPings ++ session.externalPings,
+      ping => s"  [${ping.status.label}] ${ping.kind.label} ${ping.target}"
+    )
 
   private def dnsSection(session: DiagnosticSession): List[String] =
-    if session.dnsResults.isEmpty then List.empty
-    else
-      val rows = List.newBuilder[String]
-      for result <- session.dnsResults do
-        rows += s"  [${result.status.label}] ${result.target}"
-        for line <- result.describe do rows += s"    $line"
-        rows += ""
-      section("Результаты проверки DNS", rows.result().dropRight(1))
+    resultsSection(
+      "Результаты проверки DNS",
+      session.dnsResults,
+      result => s"  [${result.status.label}] ${result.target}"
+    )
 
   private def httpSection(session: DiagnosticSession): List[String] =
-    if session.httpResults.isEmpty then List.empty
+    resultsSection(
+      "Результаты проверки веб-ресурсов",
+      session.httpResults,
+      result => s"  [${result.status.label}] ${result.target}"
+    )
+
+  private def resultsSection[A <: netdiag.model.CheckResult](
+      title: String,
+      results: List[A],
+      heading: A => String
+  ): List[String] =
+    if results.isEmpty then List.empty
     else
-      val rows = List.newBuilder[String]
-      for result <- session.httpResults do
-        rows += s"  [${result.status.label}] ${result.target}"
-        for line <- result.describe do rows += s"    $line"
-        rows += ""
-      section("Результаты проверки веб-ресурсов", rows.result().dropRight(1))
+      val rows = results.flatMap { result =>
+        heading(result) :: result.describe.map(line => s"    $line") ::: List("")
+      }
+      section(title, rows.dropRight(1))
 
   private def traceSection(session: DiagnosticSession): List[String] =
     session.traceResult match
@@ -126,14 +125,12 @@ object ReportBuilder:
 
   //необработанный вывод
   private def rawOutputSection(session: DiagnosticSession): List[String] =
-    val rows = List.newBuilder[String]
-    for check <- session.checks do
-      if check.rawOutput.trim.nonEmpty then
-        rows += s"  --- ${check.checkType.label} ${check.target} ---"
-        for line <- check.rawOutput.linesIterator.toList do rows += s"    $line"
-        rows += ""
-    if rows.result().isEmpty then List.empty
-    else section("Необработанный вывод утилит", rows.result().dropRight(1))
+    val rows = session.checks.filter(check => check.rawOutput.trim.nonEmpty).flatMap { check =>
+      s"  --- ${check.checkType.label} ${check.target} ---" ::
+        check.rawOutput.linesIterator.toList.map(line => s"    $line") ::: List("")
+    }
+    if rows.isEmpty then List.empty
+    else section("Необработанный вывод утилит", rows.dropRight(1))
 
   private def section(title: String, lines: List[String]): List[String] =
     List(title, "-" * title.length) ++ lines ++ List("")

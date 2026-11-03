@@ -1,5 +1,7 @@
 package netdiag.os.parsers
 
+import scala.annotation.tailrec
+import netdiag.error.ParseError
 import netdiag.model.TraceHop
 
 case class RouteTrace(
@@ -10,47 +12,50 @@ case class RouteTrace(
 
 object TracertParser:
 
+  private val toolName = "tracert"
+
   private val hopLinePattern = "^\\s*(\\d+)\\s+(.+)$".r
   private val unitWords = List("мс", "ms")
 
-  def parse(output: String): Option[RouteTrace] =
-    val hopLines = TextTools.lines(output).filter(line => isHopLine(line))
-    if hopLines.isEmpty then None
+  /** Разбирает вывод tracert; Left означает, что маршрут не распознан. */
+  def parse(output: String): Either[ParseError, RouteTrace] =
+    val lines = TextTools.lines(output)
+    val hopLines = lines.filter(isHopLine)
+    if lines.isEmpty then Left(ParseError.EmptyOutput(toolName))
+    else if hopLines.isEmpty then Left(ParseError.UnrecognizedFormat(toolName))
     else
-      val hops = hopLines.map(toHop)
-      val headerAddress = findHeaderAddress(TextTools.lines(output))
-      Some(RouteTrace(hops, isReachedTarget(hops, headerAddress), headerAddress))
+      val hops = hopLines.flatMap(toHop)
+      val headerAddress = findHeaderAddress(lines)
+      Right(RouteTrace(hops, isReachedTarget(hops, headerAddress), headerAddress))
 
   private def isHopLine(line: String): Boolean =
-    val matches = hopLinePattern.findFirstMatchIn(line)
-    if !matches.isDefined then false
-    else
-      val rest = matches.get.group(2)
+    hopLinePattern.findFirstMatchIn(line).exists { matchResult =>
+      val rest = matchResult.group(2)
       rest.contains("*") ||
-      extractTimes(rest.split("\\s+").toList).nonEmpty ||
-      TextTools.ipv4Addresses(rest).nonEmpty
+        extractTimes(rest.split("\\s+").toList).nonEmpty ||
+        TextTools.ipv4Addresses(rest).nonEmpty
+    }
 
-  private def toHop(line: String): TraceHop =
-    val matchResult = hopLinePattern.findFirstMatchIn(line).get
-    val index = matchResult.group(1).toInt
-    val tokens = matchResult.group(2).trim.split("\\s+").toList
-    val times = extractTimes(tokens)
-    val addresses = tokens.map(token => cleanAddress(token)).filter(token => isAddressToken(token))
-    TraceHop(index, addresses.headOption, times)
+  private def toHop(line: String): Option[TraceHop] =
+    for
+      matchResult <- hopLinePattern.findFirstMatchIn(line)
+      index <- matchResult.group(1).toIntOption
+    yield
+      val tokens = matchResult.group(2).trim.split("\\s+").toList
+      val times = extractTimes(tokens)
+      val addresses = tokens.map(cleanAddress).filter(isAddressToken)
+      TraceHop(index, addresses.headOption, times)
 
   //получаем задержки переходов
-  private def extractTimes(tokens: List[String]): List[Long] =
-    val result = List.newBuilder[Long]
-    var index = 0
-    while index < tokens.length do
-      val token = tokens(index)
-      if isTimeValue(token) then
-        result += timeValue(token)
-        if index + 1 < tokens.length && isUnit(tokens(index + 1)) then index += 2
-        else index += 1
-      else
-        index += 1
-    result.result()
+  @tailrec
+  private def extractTimes(tokens: List[String], accumulated: List[Long] = List.empty): List[Long] =
+    tokens match
+      case Nil => accumulated.reverse
+      case token :: rest =>
+        if isTimeValue(token) then
+          val remaining = if rest.headOption.exists(isUnit) then rest.tail else rest
+          extractTimes(remaining, timeValue(token) :: accumulated)
+        else extractTimes(rest, accumulated)
 
   private def isTimeValue(token: String): Boolean =
     val onlyDigits = token.forall(character => character.isDigit || character == '<' || character == '>')
@@ -75,27 +80,22 @@ object TracertParser:
 
   private def timeValue(token: String): Long =
     val digits = token.filter(character => character.isDigit)
-    if digits.isEmpty then 0
-    else if token.startsWith("<") then 0
-    else digits.toLong
+    if digits.isEmpty || token.startsWith("<") then 0L
+    else digits.toLongOption.getOrElse(0L)
 
   //получаем ipv4 адрес
   private def findHeaderAddress(lines: List[String]): Option[String] =
-    val result = List.newBuilder[String]
-    for line <- lines do
-      val openBracket = line.indexOf('[')
-      val closeBracket = line.indexOf(']')
-      if openBracket >= 0 && closeBracket > openBracket then
-        result += line.substring(openBracket + 1, closeBracket).trim
-    result.result().headOption
+    lines.flatMap(bracketedAddress).headOption
+
+  private def bracketedAddress(line: String): Option[String] =
+    val openBracket = line.indexOf('[')
+    val closeBracket = line.indexOf(']')
+    Option.when(openBracket >= 0 && closeBracket > openBracket)(
+      line.substring(openBracket + 1, closeBracket).trim
+    )
 
   private def isReachedTarget(hops: List[TraceHop], headerAddress: Option[String]): Boolean =
-    val answered = List.newBuilder[Option[String]]
-    for hop <- hops do
-      if hop.answered then answered += hop.address
-    val list = answered.result()
-    if list.isEmpty then false
-    else
-      headerAddress match
-        case Some(address) => list.last.contains(address)
-        case None          => true
+    val answeredAddresses = hops.collect { case hop if hop.answered => hop.address }
+    answeredAddresses.lastOption match
+      case None       => false
+      case Some(last) => headerAddress.forall(address => last.contains(address))

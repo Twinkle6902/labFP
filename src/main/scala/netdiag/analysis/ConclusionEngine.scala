@@ -17,13 +17,13 @@ object ConclusionEngine:
       warnings
     )
     else if localConfigurationBroken(checks) then interfaceProblem(checks)
-    else if dataContradictsItself(checks) then contradictory(checks, thresholds)
+    else if dataContradictsItself(checks) then contradictory(checks)
     else if gatewayIsDown(checks) then gatewayProblem(checks)
     else if internetIsDown(checks) then internetProblem(checks)
     else if dnsIsBroken(checks) then dnsProblem(checks)
     else if siteIsDown(checks) then siteProblem(checks)
     else if connectionIsUnstable(checks, thresholds) then unstableProblem(checks, thresholds)
-    else if dataIsUnclear(checks) then contradictory(checks, thresholds)
+    else if dataIsUnclear(checks) then contradictory(checks)
     else healthy(checks)
 
 
@@ -41,8 +41,9 @@ object ConclusionEngine:
       (deadExternal && (dnsWorks(checks) || httpWorks(checks)))
 
   private def localConfigurationBroken(checks: DiagnosticChecks): Boolean =
-    val interfaces = checks.interfaceResult.get
-    interfaces.activeWithAddress.isEmpty || !interfaces.defaultRoutePresent
+    checks.interfaceResult.exists { interfaces =>
+      interfaces.activeWithAddress.isEmpty || !interfaces.defaultRoutePresent
+    }
 
   private def gatewayIsDown(checks: DiagnosticChecks): Boolean =
     checks.gatewayPings.nonEmpty && !gatewayAnswers(checks) &&
@@ -112,22 +113,32 @@ object ConclusionEngine:
     )
 
   private def interfaceProblem(checks: DiagnosticChecks): Conclusion =
-    val interfaces = checks.interfaceResult.get
-    val details = List.newBuilder[String]
-    if interfaces.activeWithAddress.isEmpty then details += "активный интерфейс с IP-адресом не найден"
-    else
-      details += s"интерфейс с адресом: ${interfaces.activeWithAddress.head.name}"
-    if !interfaces.defaultRoutePresent then details += "маршрут по умолчанию не найден"
-    Conclusion(
-      kind = ConclusionKind.NoInterfaceConfigured,
-      title = "локальная сетевая конфигурация",
-      details = details.result(),
-      recommendations = List(
-        "проверьте, включены ли сетевой кабель или Wi-Fi",
-        "убедитесь, что на интерфейсе получен IP-адрес",
-        "проверьте настройки протокола IPv4 в свойствах подключения"
-      )
-    )
+    checks.interfaceResult match
+      case None =>
+        unknown(
+          List("не удалось получить сведения о сетевых интерфейсах"),
+          List("Проверьте, что утилита ipconfig запускается в системе"),
+          checks.warnings
+        )
+      case Some(interfaces) =>
+        val details =
+          List(
+            Option.when(interfaces.activeWithAddress.isEmpty)("активный интерфейс с IP-адресом не найден"),
+            Option.when(interfaces.activeWithAddress.nonEmpty)(
+              s"интерфейс с адресом: ${interfaces.activeWithAddress.head.name}"
+            ),
+            Option.when(!interfaces.defaultRoutePresent)("маршрут по умолчанию не найден")
+          ).flatten
+        Conclusion(
+          kind = ConclusionKind.NoInterfaceConfigured,
+          title = "локальная сетевая конфигурация",
+          details = details,
+          recommendations = List(
+            "проверьте, включены ли сетевой кабель или Wi-Fi",
+            "убедитесь, что на интерфейсе получен IP-адрес",
+            "проверьте настройки протокола IPv4 в свойствах подключения"
+          )
+        )
 
   private def gatewayProblem(checks: DiagnosticChecks): Conclusion =
     val target = gatewayTarget(checks)
@@ -199,19 +210,22 @@ object ConclusionEngine:
     )
 
   private def unstableProblem(checks: DiagnosticChecks, thresholds: Thresholds): Conclusion =
-    val reasons = List.newBuilder[String]
-    for ping <- allPings(checks) do
-      if ping.lossPercent > 0.0 then reasons += s"потери до ${ping.target}: ${percent(ping.lossPercent)}"
-      if isSlow(ping, thresholds) then
-        reasons += s"задержка до ${ping.target}: средняя ${millis(ping.avgMs)}, максимальная ${millis(ping.maxMs)}"
-    if dnsAnswersDiffer(checks) then
-      reasons += "повторный DNS-запрос вернул другие адреса"
-    if routeIsNoisy(checks) then
-      reasons += "в трассировке видны скачки задержки между переходами"
+    val pingReasons = allPings(checks).flatMap { ping =>
+      List(
+        Option.when(ping.lossPercent > 0.0)(s"потери до ${ping.target}: ${percent(ping.lossPercent)}"),
+        Option.when(isSlow(ping, thresholds))(
+          s"задержка до ${ping.target}: средняя ${millis(ping.avgMs)}, максимальная ${millis(ping.maxMs)}"
+        )
+      ).flatten
+    }
+    val reasons = pingReasons ++ List(
+      Option.when(dnsAnswersDiffer(checks))("повторный DNS-запрос вернул другие адреса"),
+      Option.when(routeIsNoisy(checks))("в трассировке видны скачки задержки между переходами")
+    ).flatten
     Conclusion(
       kind = ConclusionKind.UnstableConnection,
       title = "нестабильное соединение",
-      details = reasons.result(),
+      details = reasons,
       recommendations = List(
         "проверьте качество канала: Wi-Fi, загрузку процессора, потери в кабеле",
         "повторите диагностику и сравните результаты",
@@ -219,21 +233,30 @@ object ConclusionEngine:
       )
     )
 
-  private def contradictory(checks: DiagnosticChecks, thresholds: Thresholds): Conclusion =
-    val details = List.newBuilder[String]
-    if checks.gatewayPings.nonEmpty && !gatewayAnswers(checks) && externalAnswers(checks) then
-      details += s"шлюз ${gatewayTarget(checks)} не отвечает, но внешние узлы доступны"
-      details += "возможно, в профиле указан не тот шлюз"
-    if !checks.complete then details += "часть проверок выполнена не полностью или их вывод не распознан"
-    for result <- checks.results do
-      if result.status == CheckStatus.Warning && result.warnings.nonEmpty then
-        details += result.warnings.head
-    if details.result().isEmpty then
-      details += "результаты проверок не позволяют однозначно определить проблему"
+  private def contradictory(checks: DiagnosticChecks): Conclusion =
+    val gatewayDetails =
+      List(
+        Option.when(checks.gatewayPings.nonEmpty && !gatewayAnswers(checks) && externalAnswers(checks))(
+          s"шлюз ${gatewayTarget(checks)} не отвечает, но внешние узлы доступны"
+        ),
+        Option.when(checks.gatewayPings.nonEmpty && !gatewayAnswers(checks) && externalAnswers(checks))(
+          "возможно, в профиле указан не тот шлюз"
+        )
+      ).flatten
+    val incomplete = List(
+      Option.when(!checks.complete)("часть проверок выполнена не полностью или их вывод не распознан")
+    ).flatten
+    val fromWarnings = checks.results
+      .filter(result => result.status == CheckStatus.Warning && result.warnings.nonEmpty)
+      .map(result => result.warnings.head)
+    val found = gatewayDetails ++ incomplete ++ fromWarnings
+    val details =
+      if found.nonEmpty then found
+      else List("результаты проверок не позволяют однозначно определить проблему")
     Conclusion(
       kind = ConclusionKind.Unknown,
       title = "однозначно определить проблему не удалось",
-      details = details.result(),
+      details = details,
       recommendations = List(
         "повторите диагностику: результат может быть временным",
         "сравните с предыдущими запусками в истории",
@@ -296,13 +319,11 @@ object ConclusionEngine:
       lines.mkString("; ")
 
   private def pingDetails(checks: DiagnosticChecks): List[String] =
-    val lines = List.newBuilder[String]
-    for ping <- checks.externalPings do
+    checks.externalPings.map { ping =>
       if ping.answered then
-        lines += s"внешний узел ${ping.target} отвечает, средняя задержка ${millis(ping.avgMs)}"
-      else
-        lines += s"внешний узел ${ping.target} не отвечает"
-    lines.result()
+        s"внешний узел ${ping.target} отвечает, средняя задержка ${millis(ping.avgMs)}"
+      else s"внешний узел ${ping.target} не отвечает"
+    }
 
   private def describeDns(checks: DiagnosticChecks): String =
     if checks.dnsResults.isEmpty then "проверка DNS не выполнялась"
