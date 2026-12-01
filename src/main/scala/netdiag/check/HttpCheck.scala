@@ -1,5 +1,7 @@
 package netdiag.check
 
+import netdiag.effect.IO
+
 import java.time.Instant
 import netdiag.log.Logger
 import netdiag.model.{CheckStatus, HttpResult}
@@ -13,7 +15,9 @@ class HttpCheck(runner: CommandRunner, logger: Logger):
 
   private val maxTimeSeconds = 20
 
-  def run(url: String, slowThresholdMs: Int, tools: ToolReport): HttpResult =
+  def run(url: String, slowThresholdMs: Int, tools: ToolReport): IO[HttpResult] = IO.delay(perform(url, slowThresholdMs, tools))
+
+  private def perform(url: String, slowThresholdMs: Int, tools: ToolReport): HttpResult =
     val startedAt = Instant.now()
     if !tools.isAvailable(toolName) then return toolMissing(url, startedAt)
     try

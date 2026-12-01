@@ -1,5 +1,7 @@
 package netdiag.check
 
+import netdiag.effect.IO
+
 import java.time.Instant
 import netdiag.log.Logger
 import netdiag.model.{CheckStatus, DnsResult}
@@ -13,7 +15,9 @@ class DnsCheck(runner: CommandRunner, logger: Logger):
 
   private val timeoutMilliseconds = 15000L
 
-  def run(name: String, tools: ToolReport): DnsResult =
+  def run(name: String, tools: ToolReport): IO[DnsResult] = IO.delay(perform(name, tools))
+
+  private def perform(name: String, tools: ToolReport): DnsResult =
     val startedAt = Instant.now()
     if !tools.isAvailable(toolName) then return toolMissing(name, startedAt)
     try

@@ -1,5 +1,7 @@
 package netdiag.check
 
+import netdiag.effect.IO
+
 import netdiag.log.Logger
 import netdiag.os.OsDetector
 import netdiag.process.{ToolLocator, ToolReport}
@@ -7,7 +9,9 @@ import netdiag.process.{ToolLocator, ToolReport}
 //проверка системных утилит
 object ToolAvailabilityCheck:
 
-  def run(logger: Logger): ToolReport =
+  def run(logger: Logger): IO[ToolReport] = IO.delay(perform(logger))
+
+  private def perform(logger: Logger): ToolReport =
     logger.info("Проверка системных утилит:")
     val report = ToolLocator.check(OsDetector.requiredTools)
     for line <- report.describe do logger.info(line)

@@ -1,5 +1,7 @@
 package netdiag.report
 
+import netdiag.effect.IO
+
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import java.time.ZoneId
@@ -28,7 +30,10 @@ object ReportBuilder:
     ).filter(_.nonEmpty).flatten
 
   //сохранение отчёта 
-  def save(directory: Path, session: DiagnosticSession, logger: Logger): Either[ReportError, Path] =
+  def save(directory: Path, session: DiagnosticSession, logger: Logger): IO[Either[ReportError, Path]] =
+    IO.delay(saveNow(directory, session, logger))
+
+  private def saveNow(directory: Path, session: DiagnosticSession, logger: Logger): Either[ReportError, Path] =
     val fileName = s"diagnostic-${session.id}-${timeFormat.format(session.startedAt).replace(":", "-")}.txt"
     val path = directory.resolve(fileName)
     try

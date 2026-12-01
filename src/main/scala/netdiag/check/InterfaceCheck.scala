@@ -1,5 +1,7 @@
 package netdiag.check
 
+import netdiag.effect.IO
+
 import java.time.Instant
 import netdiag.config.Profile
 import netdiag.log.Logger
@@ -14,7 +16,9 @@ class InterfaceCheck(runner: CommandRunner, logger: Logger):
 
   private val timeoutMilliseconds = 20000L
 
-  def run(profile: Profile, tools: ToolReport): InterfaceResult =
+  def run(profile: Profile, tools: ToolReport): IO[InterfaceResult] = IO.delay(perform(profile, tools))
+
+  private def perform(profile: Profile, tools: ToolReport): InterfaceResult =
     val startedAt = Instant.now()
     if !tools.isAvailable(toolName) then return toolMissing(startedAt)
     try

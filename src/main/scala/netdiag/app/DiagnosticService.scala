@@ -1,5 +1,7 @@
 package netdiag.app
 
+import netdiag.effect.IO
+
 import java.nio.file.Path
 import java.time.Instant
 import netdiag.analysis.ConclusionEngine
@@ -26,25 +28,19 @@ class DiagnosticService(
   def run(
       profile: Profile,
       tools: ToolReport,
-      onCheck: CheckResult => Unit
-  ): Either[AppError, Diagnosis] =
-    val startedAt = Instant.now()
-    val checks = new CheckRunner(runner, logger).run(profile, tools, onCheck)
-    val conclusion = ConclusionEngine.build(checks, profile.thresholds)
-    val finishedAt = Instant.now()
-    logger.info(s"Заключение: ${conclusion.title}")
-
-    history.nextId().map { id =>
-      val session = DiagnosticSession(
-        id = id,
-        startedAt = startedAt,
-        finishedAt = finishedAt,
-        profileName = profile.name,
-        os = OsDetector.platformDescription,
-        checks = checks.results,
-        conclusion = conclusion,
-        warnings = missingToolsWarning(tools)
-      )
+      onCheck: CheckResult => IO[Unit]
+  ): IO[Either[AppError, Diagnosis]] =
+    for
+      startedAt <- IO.delay(Instant.now())
+      checks <- new CheckRunner(runner, logger).run(profile, tools, onCheck)
+      conclusion = ConclusionEngine.build(checks, profile.thresholds)
+      finishedAt <- IO.delay(Instant.now())
+      _ <- IO.delay(logger.info(s"Заключение: ${conclusion.title}"))
+      idResult <- history.nextId()
+      os <- IO.delay(OsDetector.platformDescription)
+    yield idResult.map { id =>
+      val session = DiagnosticSession(id, startedAt, finishedAt, profile.name, os,
+        checks.results, conclusion, missingToolsWarning(tools))
       Diagnosis(session, checks)
     }
 
@@ -55,10 +51,10 @@ class DiagnosticService(
         val updated = existing.results.filterNot(check => check.checkType == result.checkType) :+ result
         DiagnosticChecks(tools, updated)
 
-  def remember(session: DiagnosticSession): Either[HistoryError, Unit] =
+  def remember(session: DiagnosticSession): IO[Either[HistoryError, Unit]] =
     history.append(session)
 
-  def writeReport(session: DiagnosticSession): Either[ReportError, Path] =
+  def writeReport(session: DiagnosticSession): IO[Either[ReportError, Path]] =
     ReportBuilder.save(reportDirectory, session, logger)
 
   private def missingToolsWarning(tools: ToolReport): List[String] =

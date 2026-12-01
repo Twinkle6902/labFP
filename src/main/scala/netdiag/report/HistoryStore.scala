@@ -1,5 +1,7 @@
 package netdiag.report
 
+import netdiag.effect.IO
+
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import java.time.Instant
@@ -10,8 +12,15 @@ import ujson.{Arr, Bool, Num, Obj, Str, Value}
 
 //история запусков диагностики
 class HistoryStore(file: Path, logger: Logger):
+  def load(): IO[Either[HistoryError, List[DiagnosticSession]]] = IO.delay(loadNow())
+  def nextId(): IO[Either[HistoryError, Int]] = IO.delay(nextIdNow())
+  def append(session: DiagnosticSession): IO[Either[HistoryError, Unit]] = IO.delay(appendNow(session))
+  def find(id: Int): IO[Either[HistoryError, Option[DiagnosticSession]]] = IO.delay(findNow(id))
+  def last(count: Int): IO[Either[HistoryError, List[DiagnosticSession]]] = IO.delay(lastNow(count))
+  def ids(): IO[Either[HistoryError, List[Int]]] = IO.delay(idsNow())
 
-  def load(): Either[HistoryError, List[DiagnosticSession]] =
+
+  private def loadNow(): Either[HistoryError, List[DiagnosticSession]] =
     if !Files.exists(file) then
       logger.info(s"Файл истории ещё не создан: $file")
       Right(List.empty)
@@ -21,31 +30,31 @@ class HistoryStore(file: Path, logger: Logger):
         sessions
       }
 
-  def nextId(): Either[HistoryError, Int] =
-    load().map { sessions =>
+  private def nextIdNow(): Either[HistoryError, Int] =
+    loadNow().map { sessions =>
       val numbers = sessions.map(session => session.id)
       if numbers.isEmpty then 1 else numbers.max + 1
     }
 
-  def append(session: DiagnosticSession): Either[HistoryError, Unit] =
+  private def appendNow(session: DiagnosticSession): Either[HistoryError, Unit] =
     for
-      existing <- load()
+      existing <- loadNow()
       kept = HistoryStore.keepLast(existing :+ session)
       _ <- writeFile(kept)
     yield
       logger.info(s"Запуск №${session.id} сохранён в историю: $file")
 
-  def find(id: Int): Either[HistoryError, Option[DiagnosticSession]] =
-    load().map(sessions => sessions.find(session => session.id == id))
+  private def findNow(id: Int): Either[HistoryError, Option[DiagnosticSession]] =
+    loadNow().map(sessions => sessions.find(session => session.id == id))
 
-  def last(count: Int): Either[HistoryError, List[DiagnosticSession]] =
-    load().map { sessions =>
+  private def lastNow(count: Int): Either[HistoryError, List[DiagnosticSession]] =
+    loadNow().map { sessions =>
       if sessions.size <= count then sessions
       else sessions.drop(sessions.size - count)
     }
 
-  def ids(): Either[HistoryError, List[Int]] =
-    load().map(sessions => sessions.map(session => session.id))
+  private def idsNow(): Either[HistoryError, List[Int]] =
+    loadNow().map(sessions => sessions.map(session => session.id))
 
   private def readFile(): Either[HistoryError, String] =
     try Right(String(Files.readAllBytes(file), StandardCharsets.UTF_8))

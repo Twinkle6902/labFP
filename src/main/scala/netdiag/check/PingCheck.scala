@@ -1,5 +1,7 @@
 package netdiag.check
 
+import netdiag.effect.IO
+
 import java.time.Instant
 import netdiag.config.{Profile, Thresholds}
 import netdiag.log.Logger
@@ -14,7 +16,9 @@ class PingCheck(runner: CommandRunner, logger: Logger):
 
   private val startReserveMilliseconds = 5000L
 
-  def run(kind: CheckType, target: String, profile: Profile, tools: ToolReport): PingResult =
+  def run(kind: CheckType, target: String, profile: Profile, tools: ToolReport): IO[PingResult] = IO.delay(perform(kind, target, profile, tools))
+
+  private def perform(kind: CheckType, target: String, profile: Profile, tools: ToolReport): PingResult =
     val startedAt = Instant.now()
     if !tools.isAvailable(toolName) then return toolMissing(kind, target, startedAt)
     try

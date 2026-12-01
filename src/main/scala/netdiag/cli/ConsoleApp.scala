@@ -1,12 +1,12 @@
 package netdiag.cli
 
-import java.io.BufferedReader
-import java.io.PrintStream
+import java.io.{BufferedReader, PrintStream}
 import java.nio.file.{Path, Paths}
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import netdiag.effect.IO
 import netdiag.analysis.{ConclusionEngine, SessionComparer}
-import netdiag.app.{Diagnosis, DiagnosticService}
+import netdiag.app.DiagnosticService
 import netdiag.check.*
 import netdiag.config.*
 import netdiag.error.{AppError, ConfigError, ConfigIssue, HistoryError}
@@ -15,335 +15,246 @@ import netdiag.model.*
 import netdiag.process.{CommandRunner, ToolReport}
 import netdiag.report.HistoryStore
 
-//читает команды и выполняет их 
 class ConsoleApp private (
-    initialConfig: AppConfig,
-    initialProfile: Profile,
-    configPath: Path,
-    runner: CommandRunner,
-    logger: Logger,
-    input: BufferedReader,
-    output: PrintStream
+    initialConfig: AppConfig, initialProfile: Profile, configPath: Path,
+    runner: CommandRunner, logger: Logger, input: BufferedReader, output: PrintStream
 ):
-
   private val timeFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault())
-
-  private var config: AppConfig = initialConfig
-  private var history: HistoryStore = new HistoryStore(historyPath(), logger)
-  private var profile: Profile = initialProfile
+  private var config = initialConfig
+  private var profile = initialProfile
+  private var history = new HistoryStore(resolvePath(config.historyFile), logger)
   private var lastSession: Option[DiagnosticSession] = None
   private var lastChecks: Option[DiagnosticChecks] = None
-  private var tools: ToolReport = ToolAvailabilityCheck.run(logger)
+  private var tools = ToolReport(Nil)
 
-  def run(): Unit =
-    greet()
-    var running = true
-    while running do
-      output.print("> ")
-      output.flush()
-      val line = input.readLine()
-      if line == null then running = false
-      else
-        CommandInterpreter.parse(line) match
-          case Left(error) =>
-            logger.info("Команда пользователя: ошибка разбора")
-            for message <- error.describe do say(s"Ошибка: $message")
-          case Right(None) => ()
-          case Right(Some(command)) =>
-            logger.info(s"Команда пользователя: ${command.label}")
-            command match
-              case Command.Exit => running = false
-              case other        => execute(other)
-    logger.info("Работа приложения завершена")
+  def run(): IO[Unit] =
+    for
+      available <- ToolAvailabilityCheck.run(logger)
+      _ <- IO.delay { tools = available }
+      _ <- sayAll(List("Диагностика сетевого подключения.", s"Текущий профиль: ${profile.name}",
+        "Введите help для списка команд.", ""))
+      _ <- IO.loop(step)
+      _ <- log("Работа приложения завершена")
+    yield ()
 
-  def execute(command: Command): Unit =
+  private def step: IO[Boolean] = ask("> ").flatMap {
+    case None => IO.pure(false)
+    case Some(line) => CommandInterpreter.parse(line) match
+      case Left(error) => log("Команда пользователя: ошибка разбора")
+        .flatMap(_ => sayAll(error.describe.map("Ошибка: " + _))).map(_ => true)
+      case Right(None) => IO.pure(true)
+      case Right(Some(command)) => log(s"Команда пользователя: ${command.label}").flatMap { _ =>
+        if command == Command.Exit then IO.pure(false)
+        else execute(command).map(_ => true)
+      }
+  }
+
+  def execute(command: Command): IO[Unit] = IO.defer {
     command match
-      case Command.Profiles            => showProfiles()
-      case Command.Diagnose(name)      => diagnose(name)
-      case Command.SelectProfile(name) => selectProfile(name)
-      case Command.Ping(target)        => runPing(target)
-      case Command.Dns(name)           => runDns(name)
-      case Command.Http(url)           => runHttp(url)
-      case Command.Trace(target)       => runTrace(target)
-      case Command.Results             => showResults()
-      case Command.History             => showHistory()
+      case Command.Profiles => sayAll("Профили:" :: config.profileNames.flatMap { name =>
+        config.profiles(name).describe ++ List(if name == profile.name then " (текущий)" else "", "")
+      })
+      case Command.SelectProfile(name) => config.findProfile(name) match
+        case None => missingProfile(name)
+        case Some(selected) => IO.delay { profile = selected }.flatMap(_ => say(s"Текущий профиль: $name"))
+      case Command.Diagnose(name) =>
+        name.flatMap(config.findProfile).orElse(if name.isEmpty then Some(profile) else None) match
+          case None => missingProfile(name.getOrElse(""))
+          case Some(selected) => diagnose(selected)
+      case Command.Ping(target) => resolveTarget(target).flatMap {
+        case None => sayAll(List("Не удалось определить адрес шлюза.", "Укажите адрес явно или выполните полную диагностику: diagnose"))
+        case Some(address) =>
+          val kind = if isGatewayKeyword(target) then CheckType.GatewayPing else CheckType.ExternalPing
+          single(new PingCheck(runner, logger).run(kind, address, profile, tools))
+      }
+      case Command.Dns(name) => single(new DnsCheck(runner, logger).run(name, tools))
+      case Command.Http(url) =>
+        if !Format.isHttpUrl(url) then say(s"Адрес '$url' должен начинаться с http:// или https://")
+        else single(new HttpCheck(runner, logger).run(url, profile.thresholds.warningHttpTimeMilliseconds, tools))
+      case Command.Trace(target) => single(new TraceCheck(runner, logger).run(target, profile, tools))
+      case Command.Results => lastChecks match
+        case None => say("Диагностика ещё не выполнялась. Введите: diagnose")
+        case Some(checks) => say(s"Результаты последнего запуска (профиль: ${profile.name}):")
+          .flatMap(_ => IO.traverse(checks.results)(showCheckResult))
+          .flatMap(_ => sayAll(ConclusionEngine.build(checks, profile.thresholds).describe))
+      case Command.History => history.load().flatMap {
+        case Left(error) => historyError(error)
+        case Right(Nil) => say("История пуста.")
+        case Right(sessions) => sayAll("Сохранённые запуски:" :: sessions.reverse.map(session =>
+          s"  №${session.id}  ${timeFormat.format(session.startedAt)}  профиль: ${session.profileName}  заключение: ${session.conclusion.title}"))
+      }
       case Command.Compare(first, second) => compareSessions(first, second)
-      case Command.Report              => makeReport()
-      case Command.Reload              => reloadConfig()
-      case Command.NewProfile          => createProfile()
-      case Command.Help                => showHelp()
-      case Command.Exit                => ()
+      case Command.Report => lastSession match
+        case Some(session) => saveReport(session)
+        case None => history.load().flatMap {
+          case Left(error) => historyError(error).flatMap(_ => say("Нет данных для отчёта. Сначала выполните диагностику: diagnose"))
+          case Right(sessions) => sessions.lastOption match
+            case Some(session) => saveReport(session)
+            case None => say("Нет данных для отчёта. Сначала выполните диагностику: diagnose")
+        }
+      case Command.Reload => reloadConfig()
+      case Command.NewProfile => createProfile()
+      case Command.Help => sayAll(CommandInterpreter.helpLines)
+      case Command.Exit => IO.unit
+  }
 
+  private def diagnose(selected: Profile): IO[Unit] =
+    for
+      _ <- IO.delay { profile = selected }
+      _ <- sayAll(List(s"Полная диагностика по профилю: ${selected.name}") ++ selected.describe ++ List("", "Проверка системных утилит:"))
+      available <- ToolAvailabilityCheck.run(logger)
+      _ <- IO.delay { tools = available }
+      _ <- sayAll(available.describe ++ available.unavailableMessage)
+      service = diagnosticService()
+      result <- service.run(selected, available, showCheckResult)
+      _ <- result match
+        case Left(error) => sayAll(error.describe.map("Не удалось определить номер запуска: " + _))
+        case Right(diagnosis) =>
+          IO.delay {
+            lastSession = Some(diagnosis.session)
+            lastChecks = Some(diagnosis.checks)
+          }.flatMap(_ => sayAll(List("") ++ diagnosis.conclusion.describe ++ diagnosis.session.allWarnings.map("Предупреждение: " + _)))
+            .flatMap(_ => service.remember(diagnosis.session)).flatMap {
+              case Left(error) => sayAll(error.describe.map("Не удалось сохранить результат: " + _))
+              case Right(_) => say(s"Результат №${diagnosis.session.id} сохранён в историю.")
+                .flatMap(_ => saveReport(diagnosis.session))
+            }
+    yield ()
 
-  private def showProfiles(): Unit =
-    say("Профили:")
-    for name <- config.profileNames do
-      val marker = if name == profile.name then " (текущий)" else ""
-      sayAll(config.profiles(name).describe)
-      say(s"$marker")
-      say("")
+    // service = diagnosticService()
+    // result = service.run(selected, available, showCheckResult).
+    // 
+      
+    IO.delay {profile = selected}.flatMap { _ =>
+    sayAll( List(s"Полная диагностика по профилю: ${selected.name}") ++ selected.describe ++ List("", "Проверка системных утилит:"))
+  }.flatMap { _ =>
+    ToolAvailabilityCheck.run(logger)
+  }.flatMap { available =>
+    IO.delay {tools = available}.flatMap { _ =>
+      sayAll(available.describe ++ available.unavailableMessage)
+    }.flatMap { _ =>
+      val service = diagnosticService()
+      service.run(selected, available, showCheckResult).flatMap {
+        case Left(error) =>
+          sayAll(error.describe.map("Не удалось определить номер запуска: " + _))
+        case Right(diagnosis) =>
+          IO.delay {
+            lastSession = Some(diagnosis.session)
+            lastChecks = Some(diagnosis.checks)
+          }.flatMap { _ =>
+            sayAll(List("") ++ diagnosis.conclusion.describe ++ diagnosis.session.allWarnings.map("Предупреждение: " + _))
+          }.flatMap { _ =>
+            service.remember(diagnosis.session)
+          }.flatMap {
+            case Left(error) =>
+              sayAll(error.describe.map("Не удалось сохранить результат: " + _))
+            case Right(_) =>
+              say( s"Результат №${diagnosis.session.id} сохранён в историю.").flatMap { _ =>
+                saveReport(diagnosis.session)
+              }
+          }
+      }
+    }
+  }.map(_ => ())
 
-  private def diagnose(profileName: Option[String]): Unit =
-    profileName match
-      case Some(name) =>
-        if !config.hasProfile(name) then
-          say(s"Профиль '$name' не найден. Доступные профили: ${config.profileNames.mkString(", ")}")
-        else diagnose(config.profiles(name))
-      case None => diagnose(profile)
+   
+  private def single[A <: CheckResult](action: IO[A]): IO[Unit] =
+    action.flatMap(result => showCheckResult(result).flatMap(_ => remember(result)))
 
-  private def diagnose(selected: Profile): Unit =
-    profile = selected
-    say(s"Полная диагностика по профилю: ${selected.name}")
-    sayAll(selected.describe)
-    say("")
-    say("Проверка системных утилит:")
-    tools = ToolAvailabilityCheck.run(logger)
-    sayAll(tools.describe)
-    sayAll(tools.unavailableMessage)
+  private def remember(result: CheckResult): IO[Unit] = IO.delay {
+    lastChecks = Some(diagnosticService().withResult(lastChecks, tools, result))
+  }
 
-    val service = diagnosticService()
-    service.run(selected, tools, showCheckResult) match
-      case Left(error) =>
-        for line <- error.describe do say(s"Не удалось определить номер запуска: $line")
-      case Right(diagnosis) =>
-        lastSession = Some(diagnosis.session)
-        lastChecks = Some(diagnosis.checks)
+  private def compareSessions(first: Int, second: Int): IO[Unit] = history.load().flatMap {
+    case Left(error) => historyError(error)
+    case Right(sessions) => (sessions.find(_.id == first), sessions.find(_.id == second)) match
+      case (Some(left), Some(right)) => sayAll(SessionComparer.compare(left, right).describe)
+      case _ =>
+        val ids = sessions.map(_.id)
+        val missing = List(first, second).find(id => !ids.contains(id)).getOrElse(first)
+        sayAll(HistoryError.SessionMissing(missing, ids).describe)
+  }
 
-        say("")
-        sayConclusion(diagnosis.conclusion)
-        sayAll(diagnosis.session.allWarnings.map(line => s"Предупреждение: $line"))
+  private def saveReport(session: DiagnosticSession): IO[Unit] =
+    diagnosticService().writeReport(session).flatMap {
+      case Right(path) => say(s"Отчёт сохранён: $path")
+      case Left(error) => sayAll(error.describe.map("Не удалось сохранить отчёт: " + _))
+    }
 
-        saveDiagnosis(service, diagnosis)
+  private def reloadConfig(): IO[Unit] = ConfigLoader.reload(configPath).flatMap {
+    case Left(error) => say(s"Не удалось перечитать конфигурацию: ${error.describe.mkString(" ")}")
+    case Right(updated) =>
+      val validation = ConfigValidator.validate(updated)
+      if !validation.isValid then sayAll(List("Конфигурация прочитана, но содержит ошибки:") ++
+        validation.errors.map(_.describe) ++ List("Прежняя конфигурация осталась в силе."))
+      else IO.delay {
+        config = updated
+        history = new HistoryStore(resolvePath(config.historyFile), logger)
+        profile = updated.findProfile(profile.name).orElse(ConsoleApp.firstProfileIn(updated)).getOrElse(profile)
+      }.flatMap(_ => sayAll("Конфигурация перечитана из файла." :: validation.warnings.map(_.describe)))
+  }
 
-  private def saveDiagnosis(service: DiagnosticService, diagnosis: Diagnosis): Unit =
-    service.remember(diagnosis.session) match
-      case Left(error) =>
-        for line <- error.describe do say(s"Не удалось сохранить результат: $line")
-      case Right(_) =>
-        say("")
-        say(s"Результат №${diagnosis.session.id} сохранён в историю.")
-        service.writeReport(diagnosis.session) match
-          case Right(path) => say(s"Отчёт сохранён: $path")
-          case Left(error) =>
-            for line <- error.describe do say(s"Не удалось сохранить отчёт: $line")
+  private def createProfile(): IO[Unit] =
+    // Синхронный диалог адаптера целиком откладывается до выполнения IO.
+    IO.delay {
+      def question(text: String): String =
+        output.print(text)
+        output.flush()
+        Option(input.readLine()).getOrElse("")
+      ProfileFactory.create(question, text => { output.println(text); output.flush() })
+    }.flatMap {
+      case Left(error) => sayAll("Профиль не создан:" :: error.describe)
+      case Right(created) => ConfigLoader.reload(configPath).flatMap { loaded =>
+        val updated = loaded.getOrElse(config).withProfile(created)
+        ConfigLoader.save(configPath, updated).flatMap {
+          case Left(error) => say(s"Не удалось сохранить профиль: ${error.describe.mkString(" ")}")
+          case Right(_) => IO.delay { config = updated }
+            .flatMap(_ => say(s"Профиль '${created.name}' сохранён в конфигурационном файле."))
+        }
+      }
+    }
 
-  private def selectProfile(name: String): Unit =
-    if !config.hasProfile(name) then
-      say(s"Профиль '$name' не найден. Доступные профили: ${config.profileNames.mkString(", ")}")
-    else
-      profile = config.profiles(name)
-      say(s"Текущий профиль: ${profile.name}")
-
-  private def runPing(target: String): Unit =
-    resolveTarget(target) match
-      case None =>
-        say("Не удалось определить адрес шлюза.")
-        say("Укажите адрес явно или выполните полную диагностику: diagnose")
-      case Some(address) =>
-        val kind = if isGatewayKeyword(target) then CheckType.GatewayPing else CheckType.ExternalPing
-        val result = new PingCheck(runner, logger).run(kind, address, profile, tools)
-        showCheckResult(result)
-        remember(result)
-
-  private def runDns(name: String): Unit =
-    val result = new DnsCheck(runner, logger).run(name, tools)
-    showCheckResult(result)
-    remember(result)
-
-  private def runHttp(url: String): Unit =
-    if !Format.isHttpUrl(url) then
-      say(s"Адрес '$url' должен начинаться с http:// или https://")
-    else
-      val result = new HttpCheck(runner, logger).run(url, profile.thresholds.warningHttpTimeMilliseconds, tools)
-      showCheckResult(result)
-      remember(result)
-
-  private def runTrace(target: String): Unit =
-    val result = new TraceCheck(runner, logger).run(target, profile, tools)
-    showCheckResult(result)
-    remember(result)
-
-  private def showResults(): Unit =
-    lastChecks match
-      case None => say("Диагностика ещё не выполнялась. Введите: diagnose")
-      case Some(value) =>
-        say(s"Результаты последнего запуска (профиль: ${profile.name}):")
-        for result <- value.results do showCheckResult(result)
-        val conclusion = ConclusionEngine.build(value, profile.thresholds)
-        say("")
-        sayConclusion(conclusion)
-
-  private def showHistory(): Unit =
-    loadHistory() match
-      case Right(sessions) if sessions.nonEmpty =>
-        say("Сохранённые запуски:")
-        for session <- sessions.reverse do
-          say(s"  №${session.id}  ${timeFormat.format(session.startedAt)}  " +
-            s"профиль: ${session.profileName}  заключение: ${session.conclusion.title}")
-      case Right(_) => say("История пуста.")
-      case Left(error) =>
-        for line <- error.describe do say(s"Не удалось прочитать историю: $line")
-
-  private def loadHistory(): Either[HistoryError, List[DiagnosticSession]] =
-    history.load()
-
-  private def compareSessions(firstId: Int, secondId: Int): Unit =
-    loadHistory() match
-      case Left(error) =>
-        for line <- error.describe do say(s"Не удалось прочитать историю: $line")
-      case Right(sessions) =>
-        val first = sessions.find(session => session.id == firstId)
-        val second = sessions.find(session => session.id == secondId)
-        (first, second) match
-          case (Some(left), Some(right)) =>
-            sayAll(SessionComparer.compare(left, right).describe)
-          case _ =>
-            val available = sessions.map(_.id)
-            List(firstId, secondId).filterNot(available.contains) match
-              case missingId :: _ =>
-                for line <- HistoryError.SessionMissing(missingId, available).describe do say(line)
-              case Nil =>
-                say("В истории нет указанных запусков")
-
-  private def makeReport(): Unit =
-    lastSession match
-      case Some(session) => saveReport(session)
-      case None =>
-        loadHistory() match
-          case Left(error) =>
-            for line <- error.describe do say(s"Не удалось прочитать историю: $line")
-            say("Нет данных для отчёта. Сначала выполните диагностику: diagnose")
-          case Right(sessions) =>
-            sessions.lastOption match
-              case Some(session) => saveReport(session)
-              case None => say("Нет данных для отчёта. Сначала выполните диагностику: diagnose")
-
-  private def saveReport(session: DiagnosticSession): Unit =
-    diagnosticService().writeReport(session) match
-      case Right(path)  => say(s"Отчёт сохранён: $path")
-      case Left(error)  => for line <- error.describe do say(s"Не удалось сохранить отчёт: $line")
-
-  private def reloadConfig(): Unit =
-    ConfigLoader.reload(configPath) match
-      case Left(error) =>
-        say(s"Не удалось перечитать конфигурацию: ${error.describe.mkString(" ")}")
-      case Right(updated) =>
-        val validation = ConfigValidator.validate(updated)
-        if !validation.isValid then
-          say("Конфигурация прочитана, но содержит ошибки:")
-          sayAll(validation.errors.map(issue => issue.describe))
-          say("Прежняя конфигурация осталась в силе.")
-        else
-          config = updated
-          history = new HistoryStore(historyPath(), logger)
-          profile = updated.findProfile(profile.name)
-            .orElse(ConsoleApp.firstProfileIn(updated))
-            .getOrElse(profile)
-          say("Конфигурация перечитана из файла.")
-          sayAll(validation.warnings.map(issue => issue.describe))
-
-  private def createProfile(): Unit =
-    def ask(question: String): String =
-      output.print(question)
-      output.flush()
-      val answer = input.readLine()
-      if answer == null then "" else answer
-
-    ProfileFactory.create(ask, line => say(line)) match
-      case Left(error) =>
-        say("Профиль не создан:")
-        sayAll(error.describe)
-      case Right(created) =>
-        val latest = ConfigLoader.reload(configPath).getOrElse(config)
-        val updated = latest.withProfile(created)
-        ConfigLoader.save(configPath, updated) match
-          case Left(error) =>
-            say(s"Не удалось сохранить профиль: ${error.describe.mkString(" ")}")
-          case Right(_) =>
-            config = updated
-            say(s"Профиль '${created.name}' сохранён в конфигурационном файле.")
-
-  private def showHelp(): Unit =
-    sayAll(CommandInterpreter.helpLines)
-
-  //вывод результатов
-
-  private def showCheckResult(result: CheckResult): Unit =
-    say("")
-    say(s"[${result.status.label}] ${result.checkType.label}: ${result.target}")
-    sayAll(result.describe)
-    for line <- result.warnings do say(s"  ! $line")
-
-  private def sayConclusion(conclusion: Conclusion): Unit =
-    sayAll(conclusion.describe)
-
-  private def greet(): Unit =
-    say("Диагностика сетевого подключения.")
-    say(s"Текущий профиль: ${profile.name}")
-    say("Введите help для списка команд.")
-    say("")
-
-  private def say(text: String): Unit =
-    output.println(text)
-    output.flush()
-
-  private def sayAll(lines: List[String]): Unit =
-    for line <- lines do say(line)
-
+  private def resolveTarget(target: String): IO[Option[String]] = IO.defer {
+    if !isGatewayKeyword(target) then IO.pure(Some(target.trim))
+    else profile.gatewayAddress.orElse(lastChecks.flatMap(_.interfaceResult).flatMap(_.gateway)) match
+      case Some(address) => IO.pure(Some(address))
+      case None => new InterfaceCheck(runner, logger).run(profile, tools)
+        .flatMap(result => remember(result).map(_ => result.gateway))
+  }
 
   private def isGatewayKeyword(target: String): Boolean =
-    val text = target.trim.toLowerCase
-    text == "gateway" || text == "шлюз" || text == "gw"
+    Set("gateway", "шлюз", "gw").contains(target.trim.toLowerCase)
 
-  private def resolveTarget(target: String): Option[String] =
-    if !isGatewayKeyword(target) then Some(target.trim)
-    else
-      profile.gatewayAddress
-        .orElse(lastChecks.flatMap(_.interfaceResult).flatMap(_.gateway))
-        .orElse {
-          val fresh = new InterfaceCheck(runner, logger).run(profile, tools)
-          lastChecks = Some(addResult(fresh))
-          fresh.gateway
-        }
-
-  private def remember(result: CheckResult): Unit =
-    lastChecks = Some(addResult(result))
-
-  private def addResult(result: CheckResult): DiagnosticChecks =
-    diagnosticService().withResult(lastChecks, tools, result)
-
+  private def ask(text: String): IO[Option[String]] = IO.delay {
+    output.print(text)
+    output.flush()
+    Option(input.readLine())
+  }
+  private def say(text: String): IO[Unit] = IO.delay { output.println(text); output.flush() }
+  private def sayAll(lines: List[String]): IO[Unit] = IO.traverse(lines)(say).map(_ => ())
+  private def log(text: String): IO[Unit] = IO.delay(logger.info(text))
+  private def showCheckResult(result: CheckResult): IO[Unit] =
+    sayAll(List("", s"[${result.status.label}] ${result.checkType.label}: ${result.target}") ++
+      result.describe ++ result.warnings.map("  ! " + _))
+  private def missingProfile(name: String): IO[Unit] =
+    say(s"Профиль '$name' не найден. Доступные профили: ${config.profileNames.mkString(", ")}")
+  private def historyError(error: HistoryError): IO[Unit] = sayAll(error.describe.map("Не удалось прочитать историю: " + _))
   private def diagnosticService(): DiagnosticService =
-    new DiagnosticService(runner, history, reportDirectory(), logger)
-
-  private def historyPath(): Path = resolvePath(config.historyFile)
-
-  private def reportDirectory(): Path = resolvePath(config.reportDirectory)
-
+    new DiagnosticService(runner, history, resolvePath(config.reportDirectory), logger)
   private def resolvePath(value: String): Path =
     val path = Paths.get(value.trim)
     if path.isAbsolute then path
-    else
-      val parent = configPath.toAbsolutePath.getParent
-      if parent == null then path else parent.resolve(path)
+    else Option(configPath.toAbsolutePath.getParent).map(_.resolve(path)).getOrElse(path)
 
 object ConsoleApp:
-
-  /** Создаёт приложение: загружает конфигурацию и выбирает начальный профиль. */
-  def create(
-      configPath: Path,
-      runner: CommandRunner,
-      logger: Logger,
-      input: BufferedReader,
-      output: PrintStream
-  ): Either[AppError, ConsoleApp] =
-    ConfigLoader.load(configPath).flatMap { loaded =>
-      firstProfileIn(loaded) match
-        case Some(profile) => Right(new ConsoleApp(loaded, profile, configPath, runner, logger, input, output))
-        case None          => Left(ConfigError.InvalidConfig(List(ConfigIssue.NoProfiles)))
+  def create(configPath: Path, runner: CommandRunner, logger: Logger,
+      input: BufferedReader, output: PrintStream): IO[Either[AppError, ConsoleApp]] =
+    ConfigLoader.load(configPath).map { loaded =>
+      loaded.flatMap { config => firstProfileIn(config) match
+        case Some(profile) => Right(new ConsoleApp(config, profile, configPath, runner, logger, input, output))
+        case None => Left(ConfigError.InvalidConfig(List(ConfigIssue.NoProfiles)))
+      }
     }
 
-  /** Первый доступный профиль: по умолчанию или любой из конфигурации. */
   private[cli] def firstProfileIn(config: AppConfig): Option[Profile] =
-    config.findProfile(config.defaultProfile) match
-      case Some(found) => Some(found)
-      case None        => config.profiles.values.toList.headOption
+    config.findProfile(config.defaultProfile).orElse(config.profiles.values.headOption)

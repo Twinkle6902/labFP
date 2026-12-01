@@ -1,5 +1,7 @@
 package netdiag.check
 
+import netdiag.effect.IO
+
 import netdiag.config.Profile
 import netdiag.log.Logger
 import netdiag.model._
@@ -43,44 +45,30 @@ class CheckRunner(runner: CommandRunner, logger: Logger):
 
   def run(
       profile: Profile,
-      tools: ToolReport = ToolAvailabilityCheck.run(logger),
-      onCheck: CheckResult => Unit = _ => ()
-  ): DiagnosticChecks =
-    logger.info(s"Начата диагностика: profile=${profile.name}")
-    val results = List.newBuilder[CheckResult]
+      tools: ToolReport,
+      onCheck: CheckResult => IO[Unit] = _ => IO.unit
+  ): IO[DiagnosticChecks] =
+    def emit[A <: CheckResult](action: IO[A]): IO[A] =
+      action.flatMap(result => onCheck(result).map(_ => result))
 
-    def add(result: CheckResult): Unit =
-      results += result
-      onCheck(result)
-
-    val interfaceResult = interfaceCheck.run(profile, tools)
-    add(interfaceResult)
-
-    // шлюз берётся из профиля, а при значении auto из ipconfig.
-    val gatewayTarget = interfaceResult.gateway
-    gatewayTarget match
-      case Some(address) =>
-        add(pingCheck.run(CheckType.GatewayPing, address, profile, tools))
-      case None =>
-        logger.warn("Адрес шлюза не определён, проверка шлюза пропущена")
-        add(gatewaySkipped())
-
-    for target <- profile.externalIpTargets do
-      add(pingCheck.run(CheckType.ExternalPing, target, profile, tools))
-
-    for name <- profile.dnsNames do
-      add(dnsCheck.run(name, tools))
-
-    for url <- profile.httpTargets do
-      add(httpCheck.run(url, profile.thresholds.warningHttpTimeMilliseconds, tools))
-
-    profile.traceTarget match
-      case Some(target) => add(traceCheck.run(target, profile, tools))
-      case None         => logger.warn("Узел для трассировки не задан, проверка пропущена")
-
-    val checkList = results.result()
-    logger.info(s"Диагностика завершена: выполнено проверок=${checkList.size}")
-    DiagnosticChecks(tools, checkList)
+    for
+      _ <- IO.delay(logger.info(s"Начата диагностика: profile=${profile.name}"))
+      interfaceResult <- emit(interfaceCheck.run(profile, tools))
+      gateway <- emit(interfaceResult.gateway match
+        case Some(address) => pingCheck.run(CheckType.GatewayPing, address, profile, tools)
+        case None => IO.delay(gatewaySkipped()))
+      external <- IO.traverse(profile.externalIpTargets)(target => emit(pingCheck.run(CheckType.ExternalPing, target, profile, tools)))
+      dns <- IO.traverse(profile.dnsNames)(name => emit(dnsCheck.run(name, tools)))
+      http <- IO.traverse(profile.httpTargets)(url => emit(httpCheck.run(url, profile.thresholds.warningHttpTimeMilliseconds, tools)))
+      trace <- profile.traceTarget match
+        case Some(target) => emit(traceCheck.run(target, profile, tools)).map(result => List(result))
+        case None => IO.delay {
+          logger.warn("Узел для трассировки не задан, проверка пропущена")
+          List.empty[TraceResult]
+        }
+      results = List(interfaceResult, gateway) ++ external ++ dns ++ http ++ trace
+      _ <- IO.delay(logger.info(s"Диагностика завершена: выполнено проверок=${results.size}"))
+    yield DiagnosticChecks(tools, results)
 
   //проверка шлюза, которую невозможно выполнить без адреса шлюза
   private def gatewaySkipped(): PingResult =

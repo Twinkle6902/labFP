@@ -1,5 +1,7 @@
 package netdiag.check
 
+import netdiag.effect.IO
+
 import java.time.Instant
 import netdiag.config.Profile
 import netdiag.log.Logger
@@ -18,7 +20,9 @@ class TraceCheck(runner: CommandRunner, logger: Logger):
 
   private val slowHopMinimumMs = 500L
 
-  def run(target: String, profile: Profile, tools: ToolReport): TraceResult =
+  def run(target: String, profile: Profile, tools: ToolReport): IO[TraceResult] = IO.delay(perform(target, profile, tools))
+
+  private def perform(target: String, profile: Profile, tools: ToolReport): TraceResult =
     val startedAt = Instant.now()
     if !tools.isAvailable(toolName) then return toolMissing(target, startedAt)
     try

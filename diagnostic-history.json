@@ -3716,6 +3716,577 @@
           "reachedTarget": true
         }
       ]
+    },
+    {
+      "id": 12,
+      "startedAt": "2026-11-30T11:31:53.507303Z",
+      "finishedAt": "2026-11-30T11:32:30.557686900Z",
+      "profileName": "work",
+      "os": "windows",
+      "conclusion": {
+        "kind": "dns-problem",
+        "title": "возможна проблема с DNS",
+        "details": [
+          "шлюз и внешние узлы доступны",
+          "доменное имя не разрешается: не разрешены: intranet.example.com",
+          "HTTP-запросы по доменному имени не выполняются"
+        ],
+        "recommendations": [
+          "проверьте адреса DNS-серверов, полученные от провайдера",
+          "попробуйте временно указать публичный DNS-сервер, например 8.8.8.8",
+          "проверьте, не блокируется ли DNS на роутере или в сети"
+        ]
+      },
+      "warnings": [],
+      "checks": [
+        {
+          "type": "interface",
+          "tool": "ipconfig",
+          "startedAt": "2026-11-30T11:31:53.514879100Z",
+          "finishedAt": "2026-11-30T11:31:53.700897100Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "\r\nНастройка протокола IP для Windows\r\n\r\n   Имя компьютера  . . . . . . . . . : msivad\r\n   Основной DNS-суффикс  . . . . . . : \r\n   Тип узла. . . . . . . . . . . . . : Гибридный\r\n   IP-маршрутизация включена . . . . : Нет\r\n   WINS-прокси включен . . . . . . . : Нет\r\n\r\nНеизвестный адаптер happ-xray:\r\n\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Happ Tunnel\r\n   Физический адрес. . . . . . . . . : \r\n   DHCP включен. . . . . . . . . . . : Нет\r\n   Автонастройка включена. . . . . . : Да\r\n   Локальный IPv6-адрес канала . . . : fe80::9987:f6fc:e426:ed8f%49(Основной) \r\n   IPv4-адрес. . . . . . . . . . . . : 172.19.0.1(Основной) \r\n   Маска подсети . . . . . . . . . . : 255.255.255.252\r\n   Основной шлюз. . . . . . . . . : 0.0.0.0\r\n   DNS-серверы. . . . . . . . . . . : 172.19.0.2\r\n   NetBios через TCP/IP. . . . . . . . : Включен\r\n\r\nАдаптер Ethernet Ethernet:\r\n\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Realtek PCIe GbE Family Controller\r\n   Физический адрес. . . . . . . . . : D8-43-AE-09-8B-59\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n   IPv6-адрес. . . . . . . . . . . . : 2a00:1e88:4a42:d000:5028:7304:df3:d(Основной) \r\n   Аренда получена. . . . . . . . . . : 30 ноября 2026 г. 13:42:06\r\n   Срок аренды истекает. . . . . . . . . . : 30 ноября 2026 г. 15:42:06\r\n   IPv6-адрес. . . . . . . . . . . . : 2a00:1e88:4a42:d000:58bf:1b5f:7d92:7920(Основной) \r\n   Временный IPv6-адрес. . . . . . . : 2a00:1e88:4a42:d000:c28:eac5:d825:291b(Основной) \r\n   Локальный IPv6-адрес канала . . . : fe80::5ea0:6f67:b3be:8ca0%19(Основной) \r\n   IPv4-адрес. . . . . . . . . . . . : 192.168.3.2(Основной) \r\n   Маска подсети . . . . . . . . . . : 255.255.255.0\r\n   Аренда получена. . . . . . . . . . : 29 ноября 2026 г. 21:40:18\r\n   Срок аренды истекает. . . . . . . . . . : 1 декабря 2026 г. 13:42:06\r\n   Основной шлюз. . . . . . . . . : fe80::5228:73ff:fe04:df3%19\r\n                                       192.168.3.1\r\n   DHCP-сервер. . . . . . . . . . . : 192.168.3.1\r\n   IAID DHCPv6 . . . . . . . . . . . : 114836398\r\n   DUID клиента DHCPv6 . . . . . . . : 00-01-00-01-32-76-4F-C6-D8-43-AE-09-8B-59\r\n   DNS-серверы. . . . . . . . . . . : fe80::5228:73ff:fe04:df3%19\r\n                                       192.168.3.1\r\n                                       fe80::5228:73ff:fe04:df3%19\r\n   NetBios через TCP/IP. . . . . . . . : Включен\r\n\r\nАдаптер Ethernet Ethernet 2:\r\n\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : VirtualBox Host-Only Ethernet Adapter\r\n   Физический адрес. . . . . . . . . : 0A-00-27-00-00-0F\r\n   DHCP включен. . . . . . . . . . . : Нет\r\n   Автонастройка включена. . . . . . : Да\r\n   Локальный IPv6-адрес канала . . . : fe80::5eb4:4c0f:80df:6389%15(Основной) \r\n   IPv4-адрес. . . . . . . . . . . . : 192.168.56.1(Основной) \r\n   Маска подсети . . . . . . . . . . : 255.255.255.0\r\n   Основной шлюз. . . . . . . . . : \r\n   IAID DHCPv6 . . . . . . . . . . . : 604635175\r\n   DUID клиента DHCPv6 . . . . . . . : 00-01-00-01-32-76-4F-C6-D8-43-AE-09-8B-59\r\n   NetBios через TCP/IP. . . . . . . . : Включен\r\n\r\nАдаптер беспроводной локальной сети Подключение по локальной сети* 9:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Microsoft Wi-Fi Direct Virtual Adapter\r\n   Физический адрес. . . . . . . . . : 04-EC-D8-61-42-2B\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер беспроводной локальной сети Подключение по локальной сети* 10:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Microsoft Wi-Fi Direct Virtual Adapter #2\r\n   Физический адрес. . . . . . . . . : 06-EC-D8-61-42-2A\r\n   DHCP включен. . . . . . . . . . . : Нет\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер беспроводной локальной сети Беспроводная сеть:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz\r\n   Физический адрес. . . . . . . . . : 04-EC-D8-61-42-2A\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер Ethernet Сетевое подключение Bluetooth:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Bluetooth Device (Personal Area Network)\r\n   Физический адрес. . . . . . . . . : 04-EC-D8-61-42-2E\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер Ethernet vEthernet (WSL (Hyper-V firewall)):\r\n\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Hyper-V Virtual Ethernet Adapter\r\n   Физический адрес. . . . . . . . . : 00-15-5D-F1-8B-8B\r\n   DHCP включен. . . . . . . . . . . : Нет\r\n   Автонастройка включена. . . . . . : Да\r\n   Локальный IPv6-адрес канала . . . : fe80::1416:bdbf:401e:9c98%53(Основной) \r\n   IPv4-адрес. . . . . . . . . . . . : 172.18.160.1(Основной) \r\n   Маска подсети . . . . . . . . . . : 255.255.240.0\r\n   Основной шлюз. . . . . . . . . : \r\n   IAID DHCPv6 . . . . . . . . . . . : 889197917\r\n   DUID клиента DHCPv6 . . . . . . . : 00-01-00-01-32-76-4F-C6-D8-43-AE-09-8B-59\r\n   NetBios через TCP/IP. . . . . . . . : Включен\r\n",
+          "interfaces": [
+            {
+              "name": "happ-xray",
+              "description": "Happ Tunnel",
+              "active": true,
+              "ipv4Addresses": [
+                "172.19.0.1"
+              ],
+              "gateway": null,
+              "dnsServers": [
+                "172.19.0.2"
+              ]
+            },
+            {
+              "name": "Ethernet Ethernet",
+              "description": "Realtek PCIe GbE Family Controller",
+              "active": true,
+              "ipv4Addresses": [
+                "192.168.3.2"
+              ],
+              "gateway": "192.168.3.1",
+              "dnsServers": [
+                "192.168.3.1"
+              ]
+            },
+            {
+              "name": "Ethernet Ethernet 2",
+              "description": "VirtualBox Host-Only Ethernet Adapter",
+              "active": true,
+              "ipv4Addresses": [
+                "192.168.56.1"
+              ],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "беспроводной локальной сети Подключение по локальной сети* 9",
+              "description": "Microsoft Wi-Fi Direct Virtual Adapter",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "беспроводной локальной сети Подключение по локальной сети* 10",
+              "description": "Microsoft Wi-Fi Direct Virtual Adapter #2",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "беспроводной локальной сети Беспроводная сеть",
+              "description": "Intel(R) Wi-Fi 6 AX201 160MHz",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "Ethernet Сетевое подключение Bluetooth",
+              "description": "Bluetooth Device (Personal Area Network)",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "Ethernet vEthernet (WSL (Hyper-V firewall))",
+              "description": "Hyper-V Virtual Ethernet Adapter",
+              "active": true,
+              "ipv4Addresses": [
+                "172.18.160.1"
+              ],
+              "gateway": null,
+              "dnsServers": []
+            }
+          ],
+          "gateway": "192.168.3.1",
+          "defaultRoutePresent": true
+        },
+        {
+          "type": "gateway",
+          "tool": "ping",
+          "startedAt": "2026-11-30T11:31:53.735005300Z",
+          "finishedAt": "2026-11-30T11:32:00.802720200Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "\r\nОбмен пакетами с 192.168.3.1 по с 32 байтами данных:\r\nОтвет от 192.168.3.1: число байт=32 время=1мс TTL=64\r\nОтвет от 192.168.3.1: число байт=32 время<1мс TTL=64\r\nОтвет от 192.168.3.1: число байт=32 время<1мс TTL=64\r\nОтвет от 192.168.3.1: число байт=32 время<1мс TTL=64\r\nОтвет от 192.168.3.1: число байт=32 время<1мс TTL=64\r\nОтвет от 192.168.3.1: число байт=32 время<1мс TTL=64\r\nОтвет от 192.168.3.1: число байт=32 время=1мс TTL=64\r\nОтвет от 192.168.3.1: число байт=32 время<1мс TTL=64\r\n\r\nСтатистика Ping для 192.168.3.1:\r\n    Пакетов: отправлено = 8, получено = 8, потеряно = 0\r\n    (0% потерь)\r\nПриблизительное время приема-передачи в мс:\r\n    Минимальное = 0мсек, Максимальное = 1 мсек, Среднее = 0 мсек\r\n",
+          "kind": "gateway",
+          "target": "192.168.3.1",
+          "sent": 8,
+          "received": 8,
+          "lossPercent": 0,
+          "minMs": 0,
+          "avgMs": 0,
+          "maxMs": 1,
+          "timeoutsInRow": 0,
+          "jitterMs": 1
+        },
+        {
+          "type": "external",
+          "tool": "ping",
+          "startedAt": "2026-11-30T11:32:00.851116900Z",
+          "finishedAt": "2026-11-30T11:32:07.928382700Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "\r\nОбмен пакетами с 1.1.1.1 по с 32 байтами данных:\r\nОтвет от 1.1.1.1: число байт=32 время<1мс TTL=64\r\nОтвет от 1.1.1.1: число байт=32 время<1мс TTL=64\r\nОтвет от 1.1.1.1: число байт=32 время<1мс TTL=64\r\nОтвет от 1.1.1.1: число байт=32 время<1мс TTL=64\r\nОтвет от 1.1.1.1: число байт=32 время=1мс TTL=64\r\nОтвет от 1.1.1.1: число байт=32 время<1мс TTL=64\r\nОтвет от 1.1.1.1: число байт=32 время=1мс TTL=64\r\nОтвет от 1.1.1.1: число байт=32 время=2мс TTL=64\r\n\r\nСтатистика Ping для 1.1.1.1:\r\n    Пакетов: отправлено = 8, получено = 8, потеряно = 0\r\n    (0% потерь)\r\nПриблизительное время приема-передачи в мс:\r\n    Минимальное = 0мсек, Максимальное = 2 мсек, Среднее = 0 мсек\r\n",
+          "kind": "external",
+          "target": "1.1.1.1",
+          "sent": 8,
+          "received": 8,
+          "lossPercent": 0,
+          "minMs": 0,
+          "avgMs": 0,
+          "maxMs": 2,
+          "timeoutsInRow": 0,
+          "jitterMs": 2
+        },
+        {
+          "type": "dns",
+          "tool": "nslookup",
+          "startedAt": "2026-11-30T11:32:07.942669100Z",
+          "finishedAt": "2026-11-30T11:32:09.105694500Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "Сервер:  UnKnown\r\nAddress:  172.19.0.2\r\n\r\nИмя:     example.com\r\nAddresses:  2606:4700:10::6814:179a\r\n\t  2606:4700:10::ac42:93f3\r\n\t  172.66.147.243\r\n\t  104.20.23.154\r\n\r\n\r\n--- повторный запрос ---\r\nСервер:  UnKnown\r\nAddress:  172.19.0.2\r\n\r\nИмя:     example.com\r\nAddresses:  2606:4700:10::6814:179a\r\n\t  2606:4700:10::ac42:93f3\r\n\t  172.66.147.243\r\n\t  104.20.23.154\r\n\r\n",
+          "target": "example.com",
+          "resolved": true,
+          "addresses": [
+            "172.66.147.243",
+            "104.20.23.154",
+            "2606:4700:10::6814:179a",
+            "2606:4700:10::ac42:93f3"
+          ],
+          "server": "172.19.0.2",
+          "timedOut": false,
+          "repeatedMatches": true
+        },
+        {
+          "type": "dns",
+          "tool": "nslookup",
+          "startedAt": "2026-11-30T11:32:09.116473700Z",
+          "finishedAt": "2026-11-30T11:32:10.132161100Z",
+          "exitCode": 0,
+          "status": "failed",
+          "warnings": [],
+          "complete": false,
+          "rawOutput": "Сервер:  UnKnown\r\nAddress:  172.19.0.2\r\n\r\n\r\n*** Нет записей internal type for both IPv4 and IPv6 Addresses (A+AAAA), доступных для intranet.example.com\r\r\n",
+          "target": "intranet.example.com",
+          "resolved": false,
+          "addresses": [],
+          "server": "172.19.0.2",
+          "timedOut": false,
+          "repeatedMatches": null
+        },
+        {
+          "type": "http",
+          "tool": "curl",
+          "startedAt": "2026-11-30T11:32:10.145882300Z",
+          "finishedAt": "2026-11-30T11:32:30.291304500Z",
+          "exitCode": 28,
+          "status": "failed",
+          "warnings": [
+            "Превышено время ожидания: https://example.com",
+            "Медленный ответ: 20003 мс"
+          ],
+          "complete": true,
+          "rawOutput": "__NETDIAG__ code=000 time=20.003118 connect=0.000000 redirects=0 url=https://example.com/ ssl=0 ip=",
+          "target": "https://example.com",
+          "connected": true,
+          "gotResponse": true,
+          "code": 0,
+          "finalUrl": "https://example.com/",
+          "redirects": 0,
+          "elapsedMs": 20003,
+          "tlsError": false,
+          "timedOut": true,
+          "errorMessage": "превышено время ожидания"
+        },
+        {
+          "type": "trace",
+          "tool": "tracert",
+          "startedAt": "2026-11-30T11:32:30.319872800Z",
+          "finishedAt": "2026-11-30T11:32:30.517997500Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "\r\nТрассировка маршрута к example.com [104.20.23.154]\r\nс максимальным числом прыжков 20:\r\n\r\n  1    <1 мс    <1 мс    <1 мс  104.20.23.154 \r\n\r\nТрассировка завершена.\r\n",
+          "target": "example.com",
+          "hops": [
+            {
+              "index": 1,
+              "address": "104.20.23.154",
+              "timesMs": [
+                0,
+                0,
+                0
+              ]
+            }
+          ],
+          "reachedTarget": true
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "startedAt": "2026-12-01T11:04:38.561077700Z",
+      "finishedAt": "2026-12-01T11:05:16.587014300Z",
+      "profileName": "work",
+      "os": "windows",
+      "conclusion": {
+        "kind": "dns-problem",
+        "title": "возможна проблема с DNS",
+        "details": [
+          "шлюз и внешние узлы доступны",
+          "доменное имя не разрешается: не разрешены: intranet.example.com",
+          "HTTP-запросы по доменному имени не выполняются"
+        ],
+        "recommendations": [
+          "проверьте адреса DNS-серверов, полученные от провайдера",
+          "попробуйте временно указать публичный DNS-сервер, например 8.8.8.8",
+          "проверьте, не блокируется ли DNS на роутере или в сети"
+        ]
+      },
+      "warnings": [],
+      "checks": [
+        {
+          "type": "interface",
+          "tool": "ipconfig",
+          "startedAt": "2026-12-01T11:04:38.573214600Z",
+          "finishedAt": "2026-12-01T11:04:38.901648400Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "\r\nНастройка протокола IP для Windows\r\n\r\n   Имя компьютера  . . . . . . . . . : msivad\r\n   Основной DNS-суффикс  . . . . . . : \r\n   Тип узла. . . . . . . . . . . . . : Гибридный\r\n   IP-маршрутизация включена . . . . : Нет\r\n   WINS-прокси включен . . . . . . . : Нет\r\n\r\nАдаптер Ethernet Ethernet:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Realtek PCIe GbE Family Controller\r\n   Физический адрес. . . . . . . . . : D8-43-AE-09-8B-59\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер Ethernet Ethernet 2:\r\n\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : VirtualBox Host-Only Ethernet Adapter\r\n   Физический адрес. . . . . . . . . : 0A-00-27-00-00-0E\r\n   DHCP включен. . . . . . . . . . . : Нет\r\n   Автонастройка включена. . . . . . : Да\r\n   Локальный IPv6-адрес канала . . . : fe80::2bef:9c2d:e6cb:6770%14(Основной) \r\n   IPv4-адрес. . . . . . . . . . . . : 192.168.56.1(Основной) \r\n   Маска подсети . . . . . . . . . . : 255.255.255.0\r\n   Основной шлюз. . . . . . . . . : \r\n   IAID DHCPv6 . . . . . . . . . . . : 604635175\r\n   DUID клиента DHCPv6 . . . . . . . : 00-01-00-01-32-76-4F-C6-D8-43-AE-09-8B-59\r\n   NetBios через TCP/IP. . . . . . . . : Включен\r\n\r\nАдаптер беспроводной локальной сети Подключение по локальной сети* 9:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Microsoft Wi-Fi Direct Virtual Adapter\r\n   Физический адрес. . . . . . . . . : 04-EC-D8-61-42-2B\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер беспроводной локальной сети Подключение по локальной сети* 10:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Microsoft Wi-Fi Direct Virtual Adapter #2\r\n   Физический адрес. . . . . . . . . : 06-EC-D8-61-42-2A\r\n   DHCP включен. . . . . . . . . . . : Нет\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер беспроводной локальной сети Беспроводная сеть:\r\n\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Intel(R) Wi-Fi 6 AX201 160MHz\r\n   Физический адрес. . . . . . . . . : 04-EC-D8-61-42-2A\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n   Локальный IPv6-адрес канала . . . : fe80::e805:c565:fcb:c5c%20(Основной) \r\n   IPv4-адрес. . . . . . . . . . . . : 172.25.143.149(Основной) \r\n   Маска подсети . . . . . . . . . . : 255.255.255.0\r\n   Аренда получена. . . . . . . . . . : 1 декабря 2026 г. 11:40:39\r\n   Срок аренды истекает. . . . . . . . . . : 1 декабря 2026 г. 14:41:15\r\n   Основной шлюз. . . . . . . . . : 172.25.143.208\r\n   DHCP-сервер. . . . . . . . . . . : 172.25.143.208\r\n   IAID DHCPv6 . . . . . . . . . . . : 419753176\r\n   DUID клиента DHCPv6 . . . . . . . : 00-01-00-01-32-76-4F-C6-D8-43-AE-09-8B-59\r\n   DNS-серверы. . . . . . . . . . . : 172.25.143.208\r\n   NetBios через TCP/IP. . . . . . . . : Включен\r\n\r\nАдаптер Ethernet Сетевое подключение Bluetooth:\r\n\r\n   Состояние среды. . . . . . . . : Среда передачи недоступна.\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Bluetooth Device (Personal Area Network)\r\n   Физический адрес. . . . . . . . . : 04-EC-D8-61-42-2E\r\n   DHCP включен. . . . . . . . . . . : Да\r\n   Автонастройка включена. . . . . . : Да\r\n\r\nАдаптер Ethernet vEthernet (WSL (Hyper-V firewall)):\r\n\r\n   DNS-суффикс подключения . . . . . : \r\n   Описание. . . . . . . . . . . . . : Hyper-V Virtual Ethernet Adapter\r\n   Физический адрес. . . . . . . . . : 00-15-5D-EE-4A-D8\r\n   DHCP включен. . . . . . . . . . . : Нет\r\n   Автонастройка включена. . . . . . : Да\r\n   Локальный IPv6-адрес канала . . . : fe80::9167:56cc:ccd3:a2be%53(Основной) \r\n   IPv4-адрес. . . . . . . . . . . . : 172.18.160.1(Основной) \r\n   Маска подсети . . . . . . . . . . : 255.255.240.0\r\n   Основной шлюз. . . . . . . . . : \r\n   IAID DHCPv6 . . . . . . . . . . . : 889197917\r\n   DUID клиента DHCPv6 . . . . . . . : 00-01-00-01-32-76-4F-C6-D8-43-AE-09-8B-59\r\n   NetBios через TCP/IP. . . . . . . . : Включен\r\n",
+          "interfaces": [
+            {
+              "name": "Ethernet Ethernet",
+              "description": "Realtek PCIe GbE Family Controller",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "Ethernet Ethernet 2",
+              "description": "VirtualBox Host-Only Ethernet Adapter",
+              "active": true,
+              "ipv4Addresses": [
+                "192.168.56.1"
+              ],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "беспроводной локальной сети Подключение по локальной сети* 9",
+              "description": "Microsoft Wi-Fi Direct Virtual Adapter",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "беспроводной локальной сети Подключение по локальной сети* 10",
+              "description": "Microsoft Wi-Fi Direct Virtual Adapter #2",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "беспроводной локальной сети Беспроводная сеть",
+              "description": "Intel(R) Wi-Fi 6 AX201 160MHz",
+              "active": true,
+              "ipv4Addresses": [
+                "172.25.143.149"
+              ],
+              "gateway": "172.25.143.208",
+              "dnsServers": [
+                "172.25.143.208"
+              ]
+            },
+            {
+              "name": "Ethernet Сетевое подключение Bluetooth",
+              "description": "Bluetooth Device (Personal Area Network)",
+              "active": false,
+              "ipv4Addresses": [],
+              "gateway": null,
+              "dnsServers": []
+            },
+            {
+              "name": "Ethernet vEthernet (WSL (Hyper-V firewall))",
+              "description": "Hyper-V Virtual Ethernet Adapter",
+              "active": true,
+              "ipv4Addresses": [
+                "172.18.160.1"
+              ],
+              "gateway": null,
+              "dnsServers": []
+            }
+          ],
+          "gateway": "172.25.143.208",
+          "defaultRoutePresent": true
+        },
+        {
+          "type": "gateway",
+          "tool": "ping",
+          "startedAt": "2026-12-01T11:04:38.950247200Z",
+          "finishedAt": "2026-12-01T11:04:46.107872300Z",
+          "exitCode": 0,
+          "status": "warning",
+          "warnings": [
+            "Максимальная задержка 357 мс превышает порог профиля 80 мс"
+          ],
+          "complete": true,
+          "rawOutput": "\r\nОбмен пакетами с 172.25.143.208 по с 32 байтами данных:\r\nОтвет от 172.25.143.208: число байт=32 время=7мс TTL=64\r\nОтвет от 172.25.143.208: число байт=32 время=7мс TTL=64\r\nОтвет от 172.25.143.208: число байт=32 время=11мс TTL=64\r\nОтвет от 172.25.143.208: число байт=32 время=10мс TTL=64\r\nОтвет от 172.25.143.208: число байт=32 время=30мс TTL=64\r\nОтвет от 172.25.143.208: число байт=32 время=357мс TTL=64\r\nОтвет от 172.25.143.208: число байт=32 время=26мс TTL=64\r\nОтвет от 172.25.143.208: число байт=32 время=13мс TTL=64\r\n\r\nСтатистика Ping для 172.25.143.208:\r\n    Пакетов: отправлено = 8, получено = 8, потеряно = 0\r\n    (0% потерь)\r\nПриблизительное время приема-передачи в мс:\r\n    Минимальное = 7мсек, Максимальное = 357 мсек, Среднее = 57 мсек\r\n",
+          "kind": "gateway",
+          "target": "172.25.143.208",
+          "sent": 8,
+          "received": 8,
+          "lossPercent": 0,
+          "minMs": 7,
+          "avgMs": 57,
+          "maxMs": 357,
+          "timeoutsInRow": 0,
+          "jitterMs": 350
+        },
+        {
+          "type": "external",
+          "tool": "ping",
+          "startedAt": "2026-12-01T11:04:46.239362600Z",
+          "finishedAt": "2026-12-01T11:04:53.448146800Z",
+          "exitCode": 0,
+          "status": "warning",
+          "warnings": [
+            "Средняя задержка 181 мс превышает порог профиля 80 мс"
+          ],
+          "complete": true,
+          "rawOutput": "\r\nОбмен пакетами с 1.1.1.1 по с 32 байтами данных:\r\nОтвет от 1.1.1.1: число байт=32 время=989мс TTL=52\r\nОтвет от 1.1.1.1: число байт=32 время=53мс TTL=52\r\nОтвет от 1.1.1.1: число байт=32 время=92мс TTL=52\r\nОтвет от 1.1.1.1: число байт=32 время=66мс TTL=52\r\nОтвет от 1.1.1.1: число байт=32 время=54мс TTL=52\r\nОтвет от 1.1.1.1: число байт=32 время=78мс TTL=52\r\nОтвет от 1.1.1.1: число байт=32 время=67мс TTL=52\r\nОтвет от 1.1.1.1: число байт=32 время=54мс TTL=52\r\n\r\nСтатистика Ping для 1.1.1.1:\r\n    Пакетов: отправлено = 8, получено = 8, потеряно = 0\r\n    (0% потерь)\r\nПриблизительное время приема-передачи в мс:\r\n    Минимальное = 53мсек, Максимальное = 989 мсек, Среднее = 181 мсек\r\n",
+          "kind": "external",
+          "target": "1.1.1.1",
+          "sent": 8,
+          "received": 8,
+          "lossPercent": 0,
+          "minMs": 53,
+          "avgMs": 181,
+          "maxMs": 989,
+          "timeoutsInRow": 0,
+          "jitterMs": 936
+        },
+        {
+          "type": "dns",
+          "tool": "nslookup",
+          "startedAt": "2026-12-01T11:04:53.473141800Z",
+          "finishedAt": "2026-12-01T11:04:53.981126900Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "Сервер:  UnKnown\r\nAddress:  172.25.143.208\r\n\r\nИмя:     example.com\r\nAddresses:  2a06:98c1:3123:8000::\r\n\t  2a06:98c1:3122:8000::\r\n\t  8.47.69.0\r\n\t  8.6.112.0\r\n\r\n\r\nНе заслуживающий доверия ответ:\r\r\n\r\n--- повторный запрос ---\r\nСервер:  UnKnown\r\nAddress:  172.25.143.208\r\n\r\nИмя:     example.com\r\nAddresses:  2a06:98c1:3122:8000::\r\n\t  2a06:98c1:3123:8000::\r\n\t  8.6.112.0\r\n\t  8.47.69.0\r\n\r\n\r\nНе заслуживающий доверия ответ:\r\r\n",
+          "target": "example.com",
+          "resolved": true,
+          "addresses": [
+            "8.47.69.0",
+            "8.6.112.0",
+            "2a06:98c1:3123:8000::",
+            "2a06:98c1:3122:8000::"
+          ],
+          "server": "172.25.143.208",
+          "timedOut": false,
+          "repeatedMatches": true
+        },
+        {
+          "type": "dns",
+          "tool": "nslookup",
+          "startedAt": "2026-12-01T11:04:53.997512900Z",
+          "finishedAt": "2026-12-01T11:04:54.484142800Z",
+          "exitCode": 0,
+          "status": "failed",
+          "warnings": [],
+          "complete": false,
+          "rawOutput": "Сервер:  UnKnown\r\nAddress:  172.25.143.208\r\n\r\n\r\n*** Нет записей internal type for both IPv4 and IPv6 Addresses (A+AAAA), доступных для intranet.example.com\r\r\n",
+          "target": "intranet.example.com",
+          "resolved": false,
+          "addresses": [],
+          "server": "172.25.143.208",
+          "timedOut": false,
+          "repeatedMatches": null
+        },
+        {
+          "type": "http",
+          "tool": "curl",
+          "startedAt": "2026-12-01T11:04:54.504295700Z",
+          "finishedAt": "2026-12-01T11:04:55.931430200Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [],
+          "complete": true,
+          "rawOutput": "HTTP/1.1 200 OK\r\nDate: Tue, 01 Dec 2026 11:04:59 GMT\r\nContent-Type: text/html; charset=utf-8\r\nConnection: keep-alive\r\nServer: cloudflare\r\nlast-modified: Thu, 26 Nov 2026 17:29:13 GMT\r\nallow: GET, HEAD\r\nAccept-Ranges: bytes\r\nAge: 2\r\ncf-cache-status: HIT\r\nCF-RAY: a6319d3cffd4d2fa-FRA\r\nalt-svc: h3=\":443\"; ma=86400\r\n\r\n__NETDIAG__ code=200 time=1.232179 connect=0.457514 redirects=0 url=https://example.com/ ssl=0 ip=8.47.69.0",
+          "target": "https://example.com",
+          "connected": true,
+          "gotResponse": true,
+          "code": 200,
+          "finalUrl": "https://example.com/",
+          "redirects": 0,
+          "elapsedMs": 1232,
+          "tlsError": false,
+          "timedOut": false,
+          "errorMessage": null
+        },
+        {
+          "type": "trace",
+          "tool": "tracert",
+          "startedAt": "2026-12-01T11:04:56.010808500Z",
+          "finishedAt": "2026-12-01T11:05:16.502644Z",
+          "exitCode": 0,
+          "status": "success",
+          "warnings": [
+            "Переходы без ответа: 7, 8, 10, 11"
+          ],
+          "complete": true,
+          "rawOutput": "\r\nТрассировка маршрута к example.com [8.6.112.0]\r\nс максимальным числом прыжков 20:\r\n\r\n  1     5 ms     5 ms     4 ms  172.25.143.208 \r\n  2    37 ms    20 ms    30 ms  10.192.46.1 \r\n  3    25 ms    19 ms    37 ms  10.192.61.165 \r\n  4    46 ms    29 ms    22 ms  10.192.61.181 \r\n  5    33 ms    27 ms    20 ms  10.192.52.102 \r\n  6    47 ms    25 ms    17 ms  10.192.52.103 \r\n  7     *        *        *     Превышен интервал ожидания для запроса.\r\n  8     *        *        *     Превышен интервал ожидания для запроса.\r\n  9    51 ms    24 ms    23 ms  95.167.159.129 \r\n 10     *        *        *     Превышен интервал ожидания для запроса.\r\n 11     *        *        *     Превышен интервал ожидания для запроса.\r\n 12    43 ms    49 ms    39 ms  172.68.8.51 \r\n 13    64 ms    30 ms    27 ms  8.6.112.0 \r\n\r\nТрассировка завершена.\r\n",
+          "target": "example.com",
+          "hops": [
+            {
+              "index": 1,
+              "address": "172.25.143.208",
+              "timesMs": [
+                5,
+                5,
+                4
+              ]
+            },
+            {
+              "index": 2,
+              "address": "10.192.46.1",
+              "timesMs": [
+                37,
+                20,
+                30
+              ]
+            },
+            {
+              "index": 3,
+              "address": "10.192.61.165",
+              "timesMs": [
+                25,
+                19,
+                37
+              ]
+            },
+            {
+              "index": 4,
+              "address": "10.192.61.181",
+              "timesMs": [
+                46,
+                29,
+                22
+              ]
+            },
+            {
+              "index": 5,
+              "address": "10.192.52.102",
+              "timesMs": [
+                33,
+                27,
+                20
+              ]
+            },
+            {
+              "index": 6,
+              "address": "10.192.52.103",
+              "timesMs": [
+                47,
+                25,
+                17
+              ]
+            },
+            {
+              "index": 7,
+              "address": null,
+              "timesMs": []
+            },
+            {
+              "index": 8,
+              "address": null,
+              "timesMs": []
+            },
+            {
+              "index": 9,
+              "address": "95.167.159.129",
+              "timesMs": [
+                51,
+                24,
+                23
+              ]
+            },
+            {
+              "index": 10,
+              "address": null,
+              "timesMs": []
+            },
+            {
+              "index": 11,
+              "address": null,
+              "timesMs": []
+            },
+            {
+              "index": 12,
+              "address": "172.68.8.51",
+              "timesMs": [
+                43,
+                49,
+                39
+              ]
+            },
+            {
+              "index": 13,
+              "address": "8.6.112.0",
+              "timesMs": [
+                64,
+                30,
+                27
+              ]
+            }
+          ],
+          "reachedTarget": true
+        }
+      ]
     }
   ]
 }

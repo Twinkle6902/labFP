@@ -1,5 +1,7 @@
 package netdiag.config
 
+import netdiag.effect.IO
+
 import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 import scala.collection.mutable.ArrayBuffer
@@ -7,6 +9,10 @@ import ujson.{Arr, Num, Obj, Str, Value}
 import netdiag.error.ConfigError
 
 object ConfigLoader:
+  def load(path: Path): IO[Either[ConfigError, AppConfig]] = IO.delay(loadNow(path))
+  def reload(path: Path): IO[Either[ConfigError, AppConfig]] = IO.delay(reloadNow(path))
+  def save(path: Path, config: AppConfig): IO[Either[ConfigError, Unit]] = IO.delay(saveNow(path, config))
+
 
   private val DefaultThresholds = Thresholds(
     warningLatencyMilliseconds = 100,
@@ -16,21 +22,21 @@ object ConfigLoader:
     warningHttpTimeMilliseconds = 2000
   )
 
-  def load(path: Path): Either[ConfigError, AppConfig] =
+  private def loadNow(path: Path): Either[ConfigError, AppConfig] =
     if Files.exists(path) then
       readFile(path).flatMap(parse)
     else
       for
         text <- readDefaultTemplate()
         config <- parse(text)
-        _ <- save(path, config)
+        _ <- saveNow(path, config)
       yield config
 
-  def reload(path: Path): Either[ConfigError, AppConfig] =
+  private def reloadNow(path: Path): Either[ConfigError, AppConfig] =
     if !Files.exists(path) then Left(ConfigError.FileMissing(path))
     else readFile(path).flatMap(parse)
 
-  def save(path: Path, config: AppConfig): Either[ConfigError, Unit] =
+  private def saveNow(path: Path, config: AppConfig): Either[ConfigError, Unit] =
     try
       val parent = path.getParent
       if parent != null then Files.createDirectories(parent)
